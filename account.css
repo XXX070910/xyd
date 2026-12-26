@@ -1,0 +1,35 @@
+.tools #accountBtn{font-weight:600;color:var(--blue);background:#eef3ff;border:1px solid #dce5f8;padding:8px 12px;gap:6px;position:relative;min-height:38px}
+#accountBtn span{overflow:hidden;text-overflow:ellipsis;max-width:6.5em}
+#accountBtn.isUser:after{content:'';display:block;width:7px;height:7px;border:2px solid white;background:#148866;border-radius:50%;position:absolute;right:-1px;top:-1px}
+#accountBtn.waiting:after{background:#d08823}
+#panel.accountPanel{width:min(92vw,454px)}
+#userPanel{font-size:1rem;padding:17px 23px 22px}
+#userPanel small,#userPanel .quiet,#userPanel #syncState{font-size:.9rem;color:#52627c;line-height:1.6}
+#userPanel .quiet{margin:13px 0 16px}
+#userPanel .accountRow,.syncRow,.namePlate,.accountTabs,.scores>li{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.accountTabs{border-radius:11px;padding:4px;background:#f1f4f8;gap:2px}
+.accountTabs button{width:50%;border-radius:8px;padding:10px}
+.accountTabs .on{background:white;color:#254da1;box-shadow:0 1px 6px #182f621a;font-weight:650}
+#userPanel label{display:block;margin:12px 0;font-size:.92rem;font-weight:600}
+#userPanel input{display:block;width:100%;border-radius:10px;border:1px solid #ced8e8;margin-top:6px;padding:11px 12px;background:#fff;font-size:1rem;font-weight:400}
+#userPanel input:focus-visible{outline:3px solid #9fbaff;outline-offset:1px}
+#userPanel .primary,#userPanel .skipUser{min-height:44px;width:100%}
+#userPanel .primary{background:#254a94;color:white;border-radius:11px;font-size:1rem;font-weight:600;margin-top:8px}
+#userPanel .primary:hover{background:#183672}
+#userPanel .skipUser,#userPanel .exitAccount{font-size:.9rem;color:#4b6085;padding:10px 0}
+#userPanel .syncRow{background:#f0f5fc;border:1px solid #e2eafa;padding:13px;border-radius:13px;margin-top:9px}
+#userPanel .soft{color:#234a98;background:#e2ecff;min-height:42px}
+#userPanel .namePlate{overflow-wrap:anywhere}
+#userPanel h3{margin:0}
+#userPanel .scores{list-style:none;padding:0;margin:5px 0 15px;max-height:27vh;overflow-y:auto}
+#userPanel .scores li{padding:11px 0;font-size:.9rem;border-bottom:1px solid #e2e9f3;flex-wrap:wrap;gap:6px}
+#userPanel .scores b{color:#2154ac}
+#userPanel summary{cursor:pointer;color:#234a98;font-weight:600;font-size:.93rem}
+#userPanel .imports{margin-top:15px}
+#userNotice:not(:empty){margin-top:10px;background:#edf8f2;color:#176146;padding:11px;border-radius:9px;font-size:.92rem}
+#userNotice.bad:not(:empty){background:#fff0ec;color:#9b3127}
+@media(max-width:1080px){.bar{gap:9px}.tools{gap:3px}#finder span{display:none}nav{gap:12px}.brand{font-size:1.05rem}}
+@media(max-width:940px) and (min-width:821px){.tools #accountBtn span{display:none}nav{gap:9px}.bar .brand{font-size:1rem}.bar{width:97%}.tools button{padding:7px}.tools #accountBtn{padding:7px}}
+@media(max-width:820px){.bar{gap:0}nav{gap:0}.tools #accountBtn{padding:6px 9px}.tools button{gap:3px}#accountBtn span{max-width:4em}}
+@media(max-width:490px){.bar .brand{font-size:1rem;gap:6px}.tools #accountBtn.isUser span{display:none}.tools #accountBtn{padding:7px}.tools #reviews{padding:7px 5px}.tools #finder{padding:8px}.tools #accountBtn:not(.isUser) svg{display:none}#userPanel{padding:15px}}
+@media(max-width:375px){.bar .brand svg{width:26px}.bar .brand{font-size:.93rem}.tools #reviews svg{display:none}.bar{width:96%}}

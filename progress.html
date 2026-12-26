@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>导出学习进度 · 期末自习室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172949;background:#f3f6fb;font:16px/1.7 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}main{width:min(92%,510px);margin:8vh auto;padding:32px 24px;background:#fff;border:1px solid #dee6f3;border-radius:20px}h1{margin:24px 0 10px;font-size:1.5rem}h2{font-size:1rem}a{color:#254a94;text-decoration:none;font-weight:600}p{color:#52627c}button{box-sizing:border-box;background:#254a94;border:none;border-radius:11px;min-height:48px;color:#fff;font:inherit;width:100%;font-weight:600}button:disabled{opacity:.5}#msg{padding:14px 16px;background:#eef4fc;border-radius:12px;color:#243966}small{display:block;color:#5d6b82;margin-top:16px}</style></head>
+<body><main><a href="./">期末自习室</a><h1>导出本机学习进度</h1>
+<p>请用之前刷题的浏览器打开此页。进度文件只会保存到本机，不会自动上传，也不会删除原来的记录。</p>
+<div role="status" id="msg">正在检查本机记录…</div>
+<h2>怎样带到登录版</h2><p>保存进度文件后，打开登录版自习室，登录账号，点右上角的用户名。在「导入已有复习记录」中选择这份文件，再确认导入。</p>
+<button type="button" id="download" disabled>保存进度文件</button>
+<small>文件里包含答题记录和考试成绩，请妥善保管。如果你在其他设备也刷过题，可以分别导出。</small></main>
+<script>
+(function(){
+ const msg=document.getElementById('msg'), btn=document.getElementById('download');
+ try{
+  const data={}, found=[];
+  const keys={'glx-review-799-v1':'管理学','micro-s2-v1':'微观经济学','micro.atlas.rev1':'互动图谱','desk.military.2026.v2':'军事理论','desk.examHistory':'模拟成绩','desk.last':''};
+  Object.keys(keys).forEach(function(k){const v=localStorage.getItem(k);if(v){data[k]=v;if(keys[k])found.push(keys[k])}});
+  if(!found.length){msg.textContent='当前浏览器没有找到复习记录。请换回原来刷题的浏览器。';return}
+  msg.textContent='找到的记录包括'+found.join('、')+'。';
+  btn.disabled=false;
+  btn.onclick=function(){
+   const file=new Blob([JSON.stringify({format:'desk-v1',data:data})],{type:'application/json'});
+   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='期末自习室进度-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+   setTimeout(function(){URL.revokeObjectURL(a.href)},30000);
+  };
+ }catch(e){msg.textContent='无法读取本机记录。请在原来的浏览器中允许网站存储。'}
+}());
+</script></body></html>
