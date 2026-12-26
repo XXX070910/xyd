@@ -20,7 +20,10 @@ db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=4000; CREATE TABLE IF NOT 
 const read=db.prepare('SELECT body,version FROM records WHERE id=?');
 const add=db.prepare('INSERT OR IGNORE INTO records(id,body,version) VALUES (?,?,1)');
 const update=db.prepare('UPDATE records SET body=?, version=version+1 WHERE id=? AND version=?');
+const accounts=db.prepare("SELECT id FROM records WHERE id GLOB 'users/*' ORDER BY id");
+const roles={adminKey:process.env.STUDY_ADMIN_KEY,testKey:process.env.STUDY_TEST_KEY};
 const store={
+  *userKeys(){for(const row of accounts.all())yield row.id},
   read(key){const r=read.get(key);return r?{value:JSON.parse(r.body),tag:r.version}:null},
   write(key,value,tag){const s=JSON.stringify(value);return (tag===undefined?add.run(key,s):update.run(s,key,tag)).changes===1}
 };
@@ -39,7 +42,7 @@ const app=http.createServer(async(req,res)=>{
     if(url.pathname.startsWith('/api/')){
       const init={method:req.method,headers:req.headers};
       if(!['HEAD','GET'].includes(req.method)){init.body=Readable.toWeb(req);init.duplex='half'}
-      const response=await api(new Request(url,init),store,req.socket.remoteAddress);
+      const response=await api(new Request(url,init),store,req.socket.remoteAddress,roles);
       res.writeHead(response.status,Object.fromEntries(response.headers));
       res.end(Buffer.from(await response.arrayBuffer()));
       return;

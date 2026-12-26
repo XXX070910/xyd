@@ -245,6 +245,8 @@
       base = recover ? clean(cached.base) : {};
       data = recover ? clean(cached.data) : {};
     }
+    // An access hint for rendering only. Never restore permissions from disk.
+    user.isAdmin = snap.user.isAdmin === true;
     const incoming = clean(snap.data);
     const next = merge(base,data,incoming);
     if (next[military]) {

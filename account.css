@@ -26,6 +26,62 @@
 #userPanel .scores b{color:#2154ac}
 #userPanel summary{cursor:pointer;color:#234a98;font-weight:600;font-size:.93rem}
 #userPanel .imports{margin-top:15px}
+#ownerLink{width:100%;padding:12px 14px;border:1px solid #ceddf7;border-radius:12px;background:#f7faff;color:#21478c;font-weight:650;margin:0 0 17px;flex-wrap:wrap}
+#ownerLink:hover{background:#edf4ff}
+#ownerLink span{margin-left:auto;display:flex;gap:9px;align-items:center;color:#4f6689;font-size:.86rem;font-weight:500}
+#ownerLink b,#ownerBack span{font:1.5rem/1 Arial;color:#37588a}
+#deskAdmin{padding-top:8px;font-variant-numeric:tabular-nums}
+#deskAdmin .ownerBar{margin-bottom:10px}
+#deskAdmin button{min-height:40px;font-size:.92rem;color:#254a94}
+#deskAdmin .ownerMessage{text-align:center;font-size:.95rem;background:#f3f6fb;border-radius:12px;padding:32px 12px;margin:0}
+#deskAdmin .ownerMessage[role=alert]{background:#fff4ee;color:#9c3d2b}
+#deskAdmin .ownerTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:17px 0;margin:0;border-radius:14px;color:white;background:linear-gradient(115deg,#192f5a,#245396)}
+#deskAdmin .ownerTotals div{text-align:center;border-left:1px solid #ffffff38}
+#deskAdmin .ownerTotals div:first-child{border:0}
+#deskAdmin dt{font-size:.87rem;color:#e5efff}
+#deskAdmin dd{margin:3px 0 0;font-size:1.65rem;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+#deskAdmin .ownerHint,#ownerMatches{margin:7px 0 15px;color:#536783;font-size:.82rem;line-height:1.65}
+#ownerMatches{margin:0;text-align:right}
+#deskAdmin h3{flex-shrink:0}
+#deskAdmin table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.94rem}
+#deskAdmin thead th{font-weight:500;color:#536783;font-size:.84rem;background:#f3f6fb;padding:7px 0}
+#deskAdmin thead th:first-child{border-radius:8px 0 0 8px}
+#deskAdmin thead th:last-child{border-radius:0 8px 8px 0}
+#deskAdmin tbody tr{border-bottom:1px solid var(--line)}
+.ownerTrend{text-align:center}
+.ownerTrend .registered{color:#284fa8}
+.ownerTrend .active{color:#09735e}
+.ownerTrend tbody th{font-size:.89rem;font-weight:600}
+.ownerTrend td{position:relative;vertical-align:top;height:52px;padding:3px 0 24px}
+.ownerTrend td i{position:absolute;bottom:3px;left:35%;width:30%;border-radius:3px 3px 0 0;background:currentColor;opacity:.85}
+.ownerTrend td.notTracked{padding:0;vertical-align:middle;color:#70829c}
+.ownerTrend tbody td:last-child{background:#f3f7ff}
+.ownerTrend b{font-weight:600}
+#deskAdmin .findRow{margin:5px 0 12px;background:white;color:#4d6281;padding:9px 12px}
+#deskAdmin .findRow:focus-within{box-shadow:0 0 0 2px #a5c2f9}
+#deskAdmin .findRow input{font-size:1rem;color:var(--ink)}
+#deskAdmin .ownerUsers th,#deskAdmin .ownerUsers td{text-align:left;padding:10px;overflow-wrap:anywhere}
+#deskAdmin .ownerUsers :is(th,td):last-child{text-align:right}
+#deskAdmin .ownerUsers tbody th{font-weight:600}
+#deskAdmin .ownerUsers td{color:#405471}
+.ownerUsers th span{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:5px;font-weight:500;font-size:.76rem;white-space:nowrap;background:#e5f2ff;color:#2353a2}
+.ownerUsers th .testTag{background:#eef1f5;color:#4e5f78}
+.ownerUsers .noDate{color:#67758b}
+#deskAdmin .ownerUsers td.noMatches{text-align:center;padding:25px 6px}
+@media(max-width:520px){
+ #deskAdmin{padding:6px 12px 24px}
+ #deskAdmin .ownerTotals{padding:14px 0}
+ #deskAdmin dt{font-size:.81rem}
+ #deskAdmin dd{font-size:1.4rem}
+ #deskAdmin .ownerTrend thead th{font-size:clamp(.67rem,3vw,.81rem);white-space:nowrap}
+ #deskAdmin .ownerTrend tbody th,#deskAdmin .ownerTrend td{font-size:.79rem}
+ #deskAdmin .ownerTrend th:first-child{width:36px}
+ #deskAdmin .ownerHint,#ownerMatches{font-size:.77rem}
+ #deskAdmin .ownerUsers th,#deskAdmin .ownerUsers td{padding:10px 5px}
+ #deskAdmin .ownerUsers thead th{font-size:.77rem}
+ #deskAdmin .ownerUsers td{font-size:.82rem}
+ #deskAdmin .ownerUsers th:nth-child(2){width:142px}
+}
 #userNotice:not(:empty){margin-top:10px;background:#edf8f2;color:#176146;padding:11px;border-radius:9px;font-size:.92rem}
 #userNotice.bad:not(:empty){background:#fff0ec;color:#9b3127}
 @media(max-width:1080px){.bar{gap:9px}.tools{gap:3px}#finder span{display:none}nav{gap:12px}.brand{font-size:1.05rem}}
