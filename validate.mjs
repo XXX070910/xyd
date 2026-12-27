@@ -78,8 +78,23 @@ function history(records) {
     && new Set(records.map(r => r.id)).size === records.length;
 }
 
-const mathTopic = id => typeof id==='string' && /^(1[1-9]|2[1-7]|3[1-8]|4[1-7]|5[1-8]|6[1-6])$/.test(id);
-const mathItem = id => typeof id==='string' && id.length===3 && mathTopic(id.slice(0,2)) && /^[1-4]$/.test(id[2]);
+const mathTopic = id => typeof id==='string' && /^(1[1-9]|2[1-7]|3[1-8]|4[1-7]|5[1-8]|6[1-6]|[1256][a-d]|3[a-e]|4[a-c])$/.test(id);
+const mathItem = id => typeof id==='string' && id.length===3 && mathTopic(id.slice(0,2)) && /^[1-4a-f]$/.test(id[2]);
+const mathMark = (v,id) => {
+ if(v===-6)return true; // time expired or unanswered
+ const n=Math.abs(v);
+ if(!Number.isInteger(v))return false;
+ if(/^\d{3}$/.test(id))return id[2]==='4'?n===5:int(n,4,1);
+ return int(n,5,1);
+};
+function mathPaper(raw){
+ if(typeof raw!=='string'||raw.length>3000)return false;
+ const p=JSON.parse(raw);
+ return record(p)&&fields(p,{ids:Array.isArray,at:v=>int(v,19),until:time,ans:map(mathItem,v=>int(v,5,1)),locked:bool,marks:map(mathItem,bool),minutes:v=>[20,60,90].includes(v)})
+ &&Object.keys(p).length===7&&[10,20].includes(p.ids.length)&&p.at<p.ids.length
+ &&p.ids.every(mathItem)&&new Set(p.ids).size===p.ids.length&&[...Object.keys(p.ans),...Object.keys(p.marks)].every(id=>p.ids.includes(id));
+}
+
 const validators = {
   'glx-review-799-v1': v => fields(v, {
     marks: map(k => index(k, 149), val => ['yes', 'again', 'new'].includes(val)),
@@ -96,7 +111,9 @@ const validators = {
   'desk.military.2026.v2': military,
   'desk.mathB.v1': v => fields(v, {
     last: mathTopic, pos: mathItem, stars: map(mathItem,bool), done: map(mathTopic,bool),
-    res: map(mathItem,(n,id)=>id[2]==='4' ? Math.abs(n)===5 && Number.isInteger(n) : int(Math.abs(n),4,1) && Number.isInteger(n))
+    res:map(mathItem,mathMark), queue:map(mathItem,n=>int(n,9999999)),
+    paper:mathPaper, scores:map(k=>/^\d{10,15}$/.test(k),r=>Array.isArray(r)&&r.length===3&&[10,20].includes(r[0])&&int(r[1],r[0])&&[20,60,90].includes(r[2])),
+    days:map(k=>/^[1-7]$/.test(k),bool)
   }),
   'desk.last': v => ['m', 'e', 'a', 'j', 'c'].includes(v),
   'desk.examHistory': history

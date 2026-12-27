@@ -10,7 +10,7 @@ const labs={
  '27':['用直线估计曲线的变化','增量 Δx',-1,1.3,.95,.01,[-.25,2.5,-1,5.8],['y = x²','线性近似','近似误差'],'在 x = 1 处用切线代替曲线。Δx 缩小一半，误差就变成原来的四分之一。'],
  '31':['平行于弦的切线','右端点 b',.5,3.4,2.6,.01,[-.5,3.7,-1.2,12.6],['y = x²','端点连线','平行切线'],'左端点固定为 0。弦斜率为 b，在区间内部找 2ξ = b 的点。'],
  '33':['多项式逼近指数函数','展开阶数 n',0,7,2,1,[-2.6,2.1,-1,8],['y = eˣ','麦克劳林多项式'],'增加阶数，比较橙点和紫点。离展开点 0 越近，低阶近似往往就够用。'],
- '34':['用导数符号找极值','横坐标 x',-2.15,2.15,-1.4,.01,[-2.4,2.4,-4.4,4.4],['y = x³ − 3x','切线','极值点'],'从左到右看斜率变化。在 −1 处由正变负，在 1 处由负变正。'],
+ '34':['用导数符号找极值','横坐标 x',-2.15,2.15,-1.4,.01,[-2.4,2.4,-13.8,13.8],['y = x³ − 3x','导数 3x² − 3','二阶导数 6x'],'从左到右看斜率变化。在 −1 处由正变负，在 1 处由负变正。'],
  '36':['凹凸改变与拐点','横坐标 x',-1.45,1.45,.92,.01,[-1.9,1.9,-4.5,4.5],['y = x³','切线'],'检查二阶导数 6x 在原点两侧的符号。这里由负变正，原点是拐点。'],
  '41':['原函数为什么要加 C','积分常数 C',-3,3,1,.1,[-2.7,2.7,-3.8,7.8],['F = x² + C','F = x²','同一横坐标处的切线'],'上下移动抛物线。无论怎样平移，x = 1 处的斜率都为 2。'],
  '51':['用小矩形累加面积','矩形数 n',1,60,6,1,[-.12,1.13,-.15,1.18],['y = x²','右端点矩形'],'把 [0,1] 等分，每段取右端点的高度。曲线递增，这组矩形的面积和从上方逼近 1/3。'],
@@ -31,6 +31,7 @@ function picture(id,p){
   const dot=(x,y,c,empty=false)=>{shapes+='<circle cx="'+x+'" cy="'+y+'" r="5.2" stroke-width="2" stroke="'+(empty?c:'white')+'" fill="'+(empty?'white':c)+'"/>'};
   const path=(d,c,w=2.7,fill='none',dash='')=>{shapes+='<path d="'+d+'" fill="'+fill+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>'};
   const grid='#e3e8f0',edge='#aeb8c9',f=(x)=>round(x,4);
+  if(id==='6a')return solid(p);
   if(id==='63'){
     const section=(u,c,w=1.1,fill='none')=>{shapes+='<ellipse cx="'+(70+330*u)+'" cy="117" rx="'+(42*u)+'" ry="'+(93*u)+'" fill="'+fill+'" stroke="'+c+'" stroke-width="'+w+'"/>'};
     for(let i=1;i<=9;i++)section(i/10,'#ddd9f4');
@@ -70,6 +71,7 @@ function picture(id,p){
     text(X(hi)+12,Y(0)+5,id==='14'?'n':id==='54'?'t':'x');text(X(0),Y(top)-5,'y');
     shapes+='<svg x="5" y="4" width="490" height="228" viewBox="5 4 490 228" overflow="hidden">';
     switch(id){
+      default:metric=extraChart(id,p,{curve,pt,path,area,tan,seg,xy,trace,vertical,f,text,X,Y,lo,hi,top,bottom});break;
       case '13':curve(x=>1+x,purple,lo,0);curve(x=>x+2,teal,0,hi);pt(0,1,purple,true);pt(0,2,teal);
         vertical(p,p+(p<0?1:2));pt(p,p+(p<0?1:2),p<0?purple:teal);metric='f(x) = '+f(p+(p<0?1:2))+'　左极限 1，右极限 2';break;
       case '14':curve(x=>1/x,teal,2,40);curve(x=>-1/x,teal,2,40);
@@ -95,9 +97,9 @@ function picture(id,p){
       }
       case '34':case '36':{
         const a=id==='34'?3:0,y=cube(p)-a*p,s=3*p*p-a;
-        curve(x=>cube(x)-a*x);tan(p,y,s);
-        if(a){pt(-1,2,orange);pt(1,-2,orange)}
-        pt(p,y);metric=a?'斜率 '+f(s)+'　'+(s>0?'递增':s<0?'递减':'极值点'):'二阶导数 '+f(6*p)+'　'+(p===0?'拐点':p<0?'切线在曲线上方':'切线在曲线下方');break;
+        curve(x=>cube(x)-a*x);if(a){curve(x=>3*x*x-3,teal);curve(x=>6*x,orange);vertical(p,y);pt(p,s,teal);pt(p,6*p,orange)}else tan(p,y,s);
+        if(a){pt(-1,2,purple);pt(1,-2,purple)}
+        pt(p,y);metric=a?'一阶 '+f(s)+'　二阶 '+f(6*p)+'　'+(s>0?'递增':s<0?'递减':'极值点'):'二阶导数 '+f(6*p)+'　'+(p===0?'拐点':p<0?'切线在曲线上方':'切线在曲线下方');break;
       }
       case '41':curve(square,teal);curve(x=>square(x)+p);tan(1,1+p,2,orange);pt(1,1+p);metric='F(1) = '+f(1+p)+'　F′(1) = 2';break;
       case '51':case '65':{

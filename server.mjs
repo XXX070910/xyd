@@ -48,7 +48,7 @@ const app=http.createServer(async(req,res)=>{
       return;
     }
     const name=url.pathname==='/'?'index.html':url.pathname.substring(1);
-    if(!/^(index\.html|math\.html|version\.json|doc[012]\.pdf|[smr]\d{1,2}\.jpg|account\.css|account\.js|client-sync\.js|progress-check\.js)$/.test(name)||!['HEAD','GET'].includes(req.method)){
+    if(!/^(index\.html|math\.html|math-([1-6]|labs|find)\.js|version\.json|doc[012]\.pdf|[smr]\d{1,2}\.jpg|account\.css|account\.js|client-sync\.js|progress-check\.js)$/.test(name)||!['HEAD','GET'].includes(req.method)){
       res.writeHead(404);res.end('Not found');return;
     }
     const file=await readFile(join(root,'public',name));

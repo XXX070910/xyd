@@ -15,7 +15,9 @@
     try {
       const record = window.shared && window.shared.getItem('desk.military.2026.v2');
       const exam = record && JSON.parse(record).exam;
-      return !!(exam && !exam.done && exam.until > Date.now());
+      if(exam && !exam.done && exam.until > Date.now())return true;
+      const math = window.shared && window.shared.getItem('desk.mathB.v1');
+      return !!(math && JSON.parse(math).paper);
     } catch (_) { return false; }
   }
   function present() {

@@ -150,6 +150,33 @@ footer p{position:absolute;bottom:60px;left:max(3%,calc((100% - 1190px)/2));widt
 @media(min-width:761px){.sidebar{max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px)}}
 @media(max-width:430px){footer.frame{gap:7px}footer .link,footer summary{font-size:13px}}
 @media(max-width:351px){footer.frame{gap:4px}footer .link,footer summary{font-size:12px;padding-inline:1px}}
+
+.topline .tabs{gap:3px}.tabs button{padding:8px 14px}.tabs button:last-child:not(.on){color:#6148b0}
+.preview{background:#eceafd;border-radius:14px;padding:14px 20px}
+.preview .button.soft{background:#fff}
+.extend{background:#f2f3f9;color:#666c8d;font-size:11px;white-space:nowrap;padding:2px 4px;margin-left:5px;border-radius:4px;display:inline-block}
+.flow{position:relative;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.flow:before{content:'';position:absolute;top:22px;bottom:22px;left:3px;border-left:2px solid #e0d9f9}
+.flow>.branch:before{content:'';position:absolute;left:-19px;top:calc(50% - 4px);border:2px solid #806ace;background:#fff;width:6px;height:6px;border-radius:100%}
+.branch{position:relative;display:flex;justify-content:space-between;text-align:left;min-height:48px;background:#f6f6fc;padding:11px 16px;gap:8px;font-size:15px;overflow-wrap:anywhere}
+.branch.on{background:var(--wash);color:#48319b}.branch.on svg{transform:rotate(90deg)}.branch small{white-space:nowrap}
+.reason{background:#fdfdff;border:1px solid #e3e0f1;padding:16px;border-radius:12px;gap:10px;font-size:15px}
+.note{background:#fff6eb;color:#7d441e;padding:10px;border-radius:8px;font-size:14px}
+.compact{padding:14px 19px}.formula{font-size:16px;line-height:1.9;margin-top:5px}
+.other{margin-top:15px;border:1px solid var(--line);border-radius:12px;padding:12px 15px}.other summary{color:var(--purple);font-weight:600}.other[open] summary{margin-bottom:14px}
+.clues{margin-top:8px}.clues ol{background:#f7f6fc;border-radius:11px;padding:11px;font-size:15px}
+.paperGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.paperChoice{padding:18px 12px;flex-direction:column;align-items:start;border:1px solid #dad5f4;background:#f6f4ff;border-radius:14px;color:var(--purple)}
+.paperChoice b{font-size:17px}
+.weak+.weak,.day+.day{border-top:1px solid #e8e9f1;padding-top:14px}.weak .track{margin:5px 0}
+.day{display:flex;align-items:flex-start;gap:12px}.day p{margin:6px 0}.day .chipnum{color:var(--purple);background:var(--wash)}
+#orbitTools{padding:8px 0 12px}#orbitTools .row{gap:5px}
+.filters{grid-template-columns:minmax(135px,1fr) minmax(155px,1.1fr) repeat(3,minmax(93px,.6fr))}
+@media(max-width:1010px){.tabs button{padding:8px 11px}#meters{display:none}}
+@media(max-width:780px){.filters{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.filters select{grid-column:span 2;font-size:13px;padding:10px 4px}.filters select:nth-child(-n+2){grid-column:span 3}.tabs button{padding:8px 7px}.practice .box{padding:14px}}
+@media(max-width:760px){.topline #meters{display:flex}.topline .tabs{gap:0}.topline .tabs button{font-size:14px;padding:8px 0;flex:auto}.reader{width:100%}.preview{padding:13px}.preview h3{font-size:15px}.paperChoice{padding:12px 8px}.paperChoice b{font-size:15px}.reason{padding:12px}.practice .link{font-size:13px}.practice h2{font-size:17px}}
+@media(max-width:510px){.paperGrid{grid-template-columns:1fr}.paperChoice{flex-direction:row;justify-content:space-between;padding:12px;align-items:center}.practice .row{gap:6px}.day .row{gap:5px}.flow{padding-left:15px}.branch{padding:11px}.flow>.branch:before{left:-16px}.compact{padding:13px 14px}.formula{font-size:15px}.compact .spread{gap:4px}.compact .spread h3{font-size:15px;flex:1}.practice .filterrow{gap:4px}.preview h3{font-size:14px}.preview .button{padding:7px 9px}}
+@media(max-width:370px){.topline .tabs button{font-size:13px}.practice .box{padding:12px}.practice h2{font-size:16px}.practice .link{padding-inline:0}.practice .pill{padding:6px 8px}.practice .spread{gap:5px}.practice .row{gap:5px}.filters select{font-size:12px}.filters{gap:4px}.paperChoice{padding:11px 9px}.day{gap:7px}.panel .day .pill{font-size:12px}}
 </style>
 </head>
 <body>
@@ -160,7 +187,7 @@ footer p{position:absolute;bottom:60px;left:max(3%,calc((100% - 1190px)/2));widt
 </div></header>
 <main id="main" class="frame"></main>
 </div>
-<footer class="frame"><button class="link" data-act="knowledge">回顶部</button><details id="scope"><summary>本册说明</summary><p>范围从函数、极限与连续到定积分的应用，不含微分方程。按 Kira 高数讲义第 5–142 页的内容编排，将定积分的计算和应用分章。参考冯建轩《考研数学高等数学15000题》的相关题型重新编题，练习和解析供自测使用，具体考试范围以任课老师要求为准。</p></details></footer>
+<footer class="frame"><button class="link" data-act="knowledge">回顶部</button><details id="scope"><summary>本册说明</summary><p>范围从函数、极限与连续到定积分的应用，不含微分方程。按 Kira 高数讲义第 5–142 页的内容编排，将定积分的计算和应用分章。参考冯建轩《考研数学高等数学15000题》的相关题型重新编题，主线和拓展按内容难度区分，并非校内考纲。手写题请先在纸上解答。模拟卷与解析供自测使用，具体考试范围以任课老师要求为准。</p></details></footer>
 <script type="application/json" id="course">@@DATA@@</script>
 <script>
 @@LOGIC@@
