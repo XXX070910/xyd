@@ -67,6 +67,23 @@ apps.m=apps.m.replace('进度保存在当前浏览器本地。','访客进度保
 page=page.slice(0,start)+JSON.stringify(apps).replace(/<\//g,'<\\/')+page.slice(end);
 page=applyAnnouncement(page,update);
 page=installMath(page,read);
+// Site identity and standing notice are independent of rotating course news.
+patch('aria-label="期末自习室首页"', 'aria-label="期末自习室首页" aria-describedby="siteCredit"');
+patch('</svg>期末自习室</button>', '</svg><span class="siteName">期末自习室<small id="siteCredit">by 祈梨棠</small></span></button>');
+patch('<section class="hero">',`<aside id="publicNotice" aria-label="公益公告">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h5l9 4V5L9 9H4a1 1 0 0 0-1 1Zm6-1v6m-4 0 1.8 5h3L8 15m13-5v4"/></svg>
+<strong>公告</strong><span>此网站纯公益，禁止用以盈利。</span></aside>
+<section class="hero">`);
+patch('</style>',`
+.brand .siteName{display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.12}
+#siteCredit{font-size:12px;font-weight:550;letter-spacing:.065em;color:#526b92}
+#publicNotice{margin-top:17px;display:flex;align-items:center;gap:9px;padding:10px 16px;border-radius:12px;border:1px solid #f1dfb8;background:#fff8e9;color:#754616;font-size:14px;line-height:1.55}
+#publicNotice strong{flex:none;color:#844d10}
+#publicNotice span{border-left:1px solid #dec9a7;padding-left:12px}
+#publicNotice+.hero{margin-top:14px}
+@media(max-width:620px){.brand .siteName{gap:2px}#siteCredit{font-size:11px}#publicNotice{margin-top:12px;font-size:13px;gap:6px;padding:9px 11px}#publicNotice span{padding-left:8px}#publicNotice+.hero{margin-top:11px}}
+@media(max-width:345px){#publicNotice{padding-inline:8px;font-size:12px}}
+</style>`);
 patch('</body>',inject(read('update-notice.js'))+'</body>');
 // One content ID per release, including changes to downloads and the sync service.
 // Rebuilding identical content must not prompt everyone to refresh again.
