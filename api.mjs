@@ -55,17 +55,47 @@ async function mutate(store,key,fn){
   return conflict();
 }
 
-async function allowAttempt(store,ip){
-  // Fixed number of slots. Never write a raw IP or a password to the account store.
-  const key='attempts/'+sha('attempts:'+ip).slice(0,5);
-  const window=Math.floor(Date.now()/600000);
-  for(let i=0;i<4;i++){
+// Separate account quotas from the shared campus gateway. All instances use
+// the same conditional writes. Store neither plaintext IPs nor supplied names.
+const interval=600000;
+async function reserve(store,window,limit,slot,alternatives=1){
+  let full=0;
+  for(let i=0;i<6;i++){
+    const key='attempts/v2/'+slot(i);
     const old=await store.read(key);
+    if(old && old.value.window>window)return 'busy';
     const count=old?.value.window===window ? old.value.count : 0;
-    if(count>=24)return false;
-    if(await store.write(key,{window,count:count+1},old?.tag))return true;
+    if(count>=limit){
+      if(++full>=alternatives)return 'full';
+      continue;
+    }
+    if(await store.write(key,{window,count:count+1},old?.tag))return 'ok';
+    if(i<5)await new Promise(resolve=>setTimeout(resolve,5+Math.random()*8*(i+1)));
   }
-  return false;
+  return 'busy';
+}
+
+export async function reserveAttempt(store,ip,key,register,now=Date.now()){
+  const window=Math.floor(now/interval);
+  const network='net/'+sha('attempts:'+ip).slice(0,6)+'/';
+  // 32 independent counters with 10 reservations each. An odd stride gives
+  // different accounts different fallback counters during a classroom rush.
+  const digest=key.slice('users/'.length);
+  const start=parseInt(digest.slice(0,2),16), step=parseInt(digest.slice(2,4),16)|1;
+  let outcome=await reserve(store,window,10,i=>network+((start+i*step)%32),3);
+  if(outcome==='ok'){
+    // A registration retry must never use a student's login allowance.
+    const account=(register?'registration/':'login/')+digest.slice(0,8);
+    outcome=await reserve(store,window,register?4:8,()=>account);
+  }
+  if(outcome==='ok')return null;
+  const busy=outcome==='busy';
+  const seconds=busy?2:Math.max(1,Math.ceil(((window+1)*interval-now)/1000));
+  const wait=seconds>=60?Math.ceil(seconds/60)+' 分钟':seconds+' 秒';
+  const response=busy?fail(503,'当前访问较集中，请稍等 2 秒再试。'):
+    fail(429,'操作较频繁，请等待约 '+wait+' 再试。也可以先以访客身份复习。');
+  response.headers.set('Retry-After',String(seconds));
+  return response;
 }
 
 export async function api(req, store, ip='local', options={}){
@@ -97,8 +127,9 @@ export async function api(req, store, ip='local', options={}){
     if(!/^[a-zA-Z0-9_\-\u3400-\u9fff]{3,24}$/.test(name))return fail(400,'用户名需为 3–24 个汉字、字母、数字、下划线或短横线。');
     if(typeof pwd!=='string'||[...pwd].length<6||[...pwd].length>128||!pwd.trim())
       return fail(400,'密码需为 6–128 个字符，且不能全为空格。');
-    if(!await allowAttempt(store,ip))return fail(429,'操作太频繁，请 10 分钟后再试。');
     const key=keyName(name);
+    const limited=await reserveAttempt(store,ip,key,register);
+    if(limited)return limited;
     const token=newSecret(), session=makeSession(token);
     const ok=(u)=>reply(view(u),register?201:200,cookie(key.slice(6)+'.'+token));
     if(register){
@@ -162,6 +193,10 @@ export async function api(req, store, ip='local', options={}){
     if(body.revision!==u.revision)return reply(view(u),409);
     if(!validData(body.data))return fail(400,'记录格式有误，原有进度已保留。');
     const value=markActive({...u,revision:u.revision+1,data:body.data});
-    return {value,respond:()=>reply(view(value))};
+    return {value,respond:()=>{
+      const snapshot=view(value);
+      return reply(body.compact===true ?
+        {saved:true,user:snapshot.user,revision:snapshot.revision} : snapshot);
+    }};
   });
 }

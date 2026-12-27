@@ -7,9 +7,10 @@
   const modules = {[management]:'m', [economics]:'e', [atlas]:'a', [military]:'j'};
   const keys = Object.keys(modules).concat(last, history);
   const prefix = 'desk.sync.v1:', switched = prefix+'session';
+  const idleMs = 10000, batchMs = 30000;
   const listeners = new Set(), stale = new Map();
   let user = null, phase = 'guest', lastSync = 0, revision = 0;
-  let data = {}, base = {}, guest, options = {}, busy, retry, debounce, epoch = 0;
+  let data = {}, base = {}, guest, options = {}, busy, retry, debounce, deadline, epoch = 0;
   let counterTimer, nextRetry = 3000, volatile = false, leaving = false, started = false;
   const exists = x => x !== null && x !== undefined;
   const isMap = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -177,10 +178,26 @@
     listeners.add(fn); fn(status());
     return () => listeners.delete(fn);
   }
-  function schedule() {
-    if (!user || leaving) return;
+  function cancelBatch() {
     clearTimeout(debounce);
-    debounce = setTimeout(flush,1400);
+    clearTimeout(deadline);
+    debounce = deadline = undefined;
+  }
+  // Each edit is already on disk. Only move the idle timer; the deadline
+  // belongs to the first unsent change and cannot slide as answers come in.
+  function schedule(urgent) {
+    if (!user || leaving) return;
+    if (!dirty()) {
+      cancelBatch();
+      if (!busy && phase==='pending') publish('synced');
+      return;
+    }
+    if (w.navigator && w.navigator.onLine === false) {
+      cancelBatch(); publish('offline'); return;
+    }
+    clearTimeout(debounce);
+    if (deadline === undefined) deadline = setTimeout(flush,batchMs);
+    debounce = setTimeout(flush,urgent || volatile || document.hidden ? 0 : idleMs);
     publish('pending');
   }
   function attach(shared, hooks) {
@@ -206,11 +223,13 @@
       }
       if (v === data[k]) return;
       data[k] = v;
+      let submitted = false;
       if (k === military) {
         const entries = historyFor(v,data[history]);
+        submitted = !!entries && entries !== data[history];
         if (entries) data[history] = entries;
       }
-      saveAccount(); counters(); schedule();
+      saveAccount(); counters(); schedule(submitted);
     };
   }
   async function request(payload) {
@@ -218,7 +237,7 @@
     if (payload) {
       init.method='PUT'; init.headers['Content-Type']='application/json';
       init.body = JSON.stringify(payload);
-      if (init.body.length < 16000 && document.hidden) init.keepalive = true;
+      if (init.body.length < 16000) init.keepalive = true;
     }
     const controller = typeof AbortController === 'undefined' ? null : new AbortController();
     if (controller) init.signal = controller.signal;
@@ -228,6 +247,13 @@
       if (res.status === 401 || (payload && res.status === 403)) return {anonymous:true};
       if (!res.ok && res.status !== 409) throw new Error('无法同步学习进度');
       const snap = await res.json();
+      // A compact success acknowledges this exact snapshot. A conflict
+      // still carries all remote fields for the three-way merge.
+      if (payload && res.ok && snap && snap.saved === true) {
+        if (!snap.user || snap.user.id !== payload.userId || snap.revision !== payload.revision+1)
+          throw new Error('同步版本不匹配');
+        snap.data = payload.data;
+      }
       if (!snap.user && !payload) return {anonymous:true};
       if (!valid(snap)) throw new Error('进度格式异常');
       return {snap,conflict:res.status===409};
@@ -260,7 +286,7 @@
   function leave(broadcast) {
     if (leaving) return;
     epoch++; leaving = true;
-    clearTimeout(retry); clearTimeout(debounce);
+    clearTimeout(retry); cancelBatch();
     if (broadcast) {
       try { localStorage.setItem(switched,String(Date.now())); } catch (_) {}
     }
@@ -282,7 +308,7 @@
     leave(true);
   }
   async function perform(pull,token) {
-    clearTimeout(retry);
+    clearTimeout(retry); cancelBatch();
     publish(user ? 'syncing' : 'checking');
     try {
       if (pull) {
@@ -301,7 +327,7 @@
       }
       for (let attempt=0; dirty() && attempt<4; attempt++) {
         const sent = Object.assign({},data);
-        const result = await request({userId:user.id,revision,data:sent});
+        const result = await request({userId:user.id,revision,data:sent,compact:true});
         if (token !== epoch) return false;
         if (result.anonymous || result.snap.user.id !== user.id) {
           publish('expired'); leave(false); return false;
@@ -314,12 +340,14 @@
         }
       }
       if (dirty()) throw new Error('请稍后重试');
+      cancelBatch();
       publish(user ? 'synced' : 'guest');
       return true;
     } catch (_) {
       if (token !== epoch) return false;
+      cancelBatch();
       publish(w.navigator && w.navigator.onLine === false ? 'offline' : 'error');
-      if (user) {
+      if (user && !(w.navigator && w.navigator.onLine === false)) {
         retry = setTimeout(sync,nextRetry);
         nextRetry = Math.min(nextRetry*2,60000);
       }
@@ -334,7 +362,8 @@
       () => { busy = null; return false; });
     return busy;
   }
-  function sync() { return run(true); }
+  // A pending save already checks the server revision; avoid an extra GET.
+  function sync() { return run(!dirty()); }
   function flush() { return run(false); }
   async function importGuest(source) {
     if (!user || leaving) return Promise.resolve(false);

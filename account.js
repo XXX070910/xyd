@@ -3,7 +3,7 @@
 const sync=window.studySync,entry=$('accountBtn');
 let page='',pendingForm=false,ownerId=null,overviewRequest=null;
 const profile=svg('user',18);
-const labels={checking:'正在连接',syncing:'正在同步',pending:'等待同步',offline:'网络未连接',error:'同步失败',expired:'请重新登录',synced:'已同步',guest:'访客'};
+const labels={checking:'正在连接',syncing:'正在同步',pending:'已存本机，等待同步',offline:'网络未连接',error:'同步失败',expired:'请重新登录',synced:'已同步',guest:'访客'};
 const showTime=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
 const note=(msg,bad=false)=>{
   if(!$('userNotice'))return;
@@ -45,7 +45,7 @@ function open(kind){
   if(s.user){
     body='<div class="accountRow"><div class="namePlate">'+profile+'<strong>'+esc(s.user.name)+'</strong></div><button data-auth="logout" class="exitAccount">退出登录</button></div>'+
       '<div class="syncRow"><div><b>学习进度</b><div id="syncState" role="status">'+esc(stamp(s))+'</div></div><button data-auth="sync" class="soft">立即同步</button></div>'+
-      '<p class="muted quiet">用同一账号登录手机和电脑。切换设备前，等这里显示“已同步”。</p>'+
+      '<p class="muted quiet">进度先保存在本机。暂停操作 10 秒或连续练习 30 秒后自动同步。切换设备前，可点「立即同步」，等这里显示「已同步」。</p>'+
       (isOwner(s.user)?'<button id="ownerLink" data-auth="admin" aria-label="管理后台">'+svg('e',19)+'管理后台<span>注册名单与活跃统计 <b aria-hidden="true">›</b></span></button>':'')+
       '<div class="accountRow"><h3>军理模拟成绩</h3><small>最近 50 次</small></div><div id="examList">'+history(s.history)+'</div>'+
       '<details class="imports"><summary>导入已有复习记录</summary><p class="quiet">将记录合并到当前账号，已保存的答案优先保留。原记录仍留在本机。</p>'+
