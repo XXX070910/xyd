@@ -1,6 +1,7 @@
 import {readFileSync,writeFileSync,copyFileSync,readdirSync,existsSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 import {extendBank, applyAnnouncement} from './military-update.mjs';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const read=path=>readFileSync(path,'utf8');
@@ -23,6 +24,25 @@ const browserValidator='(function(){\n'+validator+'\nwindow.studyValidData=valid
 const syncCode=read('client-sync.js');
 const uiCode=read('account.js');
 patch('</style>',read('account.css')+'</style>');
+patch('</style>',`
+#versionNotice{flex:none;background:#eaf1ff;border-bottom:1px solid #ccdaf8;color:#203f84;font-size:14px}
+#versionNotice .wrap{display:flex;align-items:center;gap:10px;min-height:52px;padding:5px 0}
+#versionMessage{font-weight:650;margin-right:auto;line-height:1.35}
+#versionNotice button{font-weight:600;font-size:14px;border-radius:9px;min-height:40px;padding:0 14px}
+#versionLater:hover{background:#dce7fc}
+#versionRefresh{color:white;background:#2851ab}
+#versionRefresh:hover{background:#1d408d}
+@media(max-width:480px){#versionNotice .wrap{gap:5px}#versionNotice button{padding:0 10px}}
+@media(max-width:360px){#versionNotice svg{display:none}#versionNotice button{padding:0 7px}}
+</style>`);
+patch('</header>',`</header>
+<section id="versionNotice" aria-label="网站更新" hidden>
+<div class="wrap">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10A8 8 0 0 0 6 6L3 9m0-5v5h5M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg>
+<span id="versionMessage" role="status" aria-live="polite">网站有新版本</span>
+<button type="button" id="versionLater">稍后提醒</button>
+<button type="button" id="versionRefresh">立即刷新</button>
+</div></section>`);
 patch('id="reviews" data-act="review" aria-label="待复习"></button>',
  'id="reviews" data-act="review" aria-label="待复习"></button><button type="button" id="accountBtn" aria-label="登录或注册">登录</button>');
 patch('<script type="application/json" id="apps">',inject(browserValidator)+inject(syncCode)+'<script type="application/json" id="apps">');
@@ -36,15 +56,28 @@ const start=page.indexOf('id="apps">')+'id="apps">'.length;
 const end=page.indexOf('</script>',start);
 const apps=JSON.parse(page.slice(start,end));
 const update=extendBank(apps,JSON.parse(read('history.json')));
+const saveMilitary = 'parent.shared.setItem(storeKey,JSON.stringify(S))';
+if (!apps.j.includes(saveMilitary)) throw Error('Missing military progress hook');
+apps.j=apps.j.replace(saveMilitary,saveMilitary+';if(parent.studyUpdateNotice)parent.studyUpdateNotice()');
 apps.j=apps.j.replace("activeExam()?'':btn('resetCheck'","(activeExam()||(parent.studySync&&parent.studySync.status().user))?'':btn('resetCheck'");
 apps.j=apps.j.replace('同一浏览器再次打开同一地址可接着练习。隐私模式、换设备、移动文件或清理浏览器数据可能使记录丢失。','登录后自动同步学习进度，跨设备前请确认已同步。访客进度只保存在当前浏览器。');
 apps.m=apps.m.replace('确定清空全部 150 张卡片的学习记录吗？','确定清空全部 150 张卡片的学习记录吗？如果已登录，此操作会同步至其他设备。');
 apps.m=apps.m.replace('进度保存在当前浏览器本地。','访客进度保存在本机，登录后自动同步。');
 page=page.slice(0,start)+JSON.stringify(apps).replace(/<\//g,'<\\/')+page.slice(end);
 page=applyAnnouncement(page,update);
+patch('</body>',inject(read('update-notice.js'))+'</body>');
+// One content ID per release, including changes to downloads and the sync service.
+// Rebuilding identical content must not prompt everyone to refresh again.
+const fingerprint=createHash('sha256').update(page);
+for(const path of [...resources.sort().map(file=>'public/'+file),'api.mjs','cloud-function.mjs','roster.mjs','netlify.toml','package.json']){
+  fingerprint.update(path).update(readFileSync(path));
+}
+const version=fingerprint.digest('hex').slice(0,20);
+patch('__STUDY_VERSION__',version);
 for(const [,attr,code] of page.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)){
  if(!attr.includes('application/json'))new Function(code);
 }
 writeFileSync('public/index.html',page);
+writeFileSync('public/version.json',JSON.stringify({version}));
 copyFileSync('client-sync.js','public/client-sync.js');
 console.log('Account edition built:',Buffer.byteLength(page),'bytes ·',resources.length,'course assets.');

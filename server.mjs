@@ -48,12 +48,13 @@ const app=http.createServer(async(req,res)=>{
       return;
     }
     const name=url.pathname==='/'?'index.html':url.pathname.substring(1);
-    if(!/^(index\.html|doc[012]\.pdf|[smr]\d{1,2}\.jpg|account\.css|account\.js|client-sync\.js|progress-check\.js)$/.test(name)||!['HEAD','GET'].includes(req.method)){
+    if(!/^(index\.html|version\.json|doc[012]\.pdf|[smr]\d{1,2}\.jpg|account\.css|account\.js|client-sync\.js|progress-check\.js)$/.test(name)||!['HEAD','GET'].includes(req.method)){
       res.writeHead(404);res.end('Not found');return;
     }
     const file=await readFile(join(root,'public',name));
-    const type=({html:'text/html; charset=utf-8',pdf:'application/pdf',jpg:'image/jpeg',css:'text/css',js:'text/javascript; charset=utf-8'})[name.split('.').pop()];
-    res.writeHead(200,{'Content-Type':type,'Content-Length':file.length,'Cache-Control':/\.(pdf|jpg)$/.test(name)?'public,max-age=86400':'no-cache'});
+    const type=({html:'text/html; charset=utf-8',json:'application/json',pdf:'application/pdf',jpg:'image/jpeg',css:'text/css',js:'text/javascript; charset=utf-8'})[name.split('.').pop()];
+    const cache=name==='version.json'?'no-store':/\.(pdf|jpg)$/.test(name)?'public,max-age=86400':'no-cache, must-revalidate';
+    res.writeHead(200,{'Content-Type':type,'Content-Length':file.length,'Cache-Control':cache});
     res.end(file);
   }catch(err){
     if(!res.headersSent)res.writeHead(err.code==='ENOENT'?404:500,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
