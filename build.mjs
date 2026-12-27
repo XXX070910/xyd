@@ -1,6 +1,7 @@
 import {readFileSync,writeFileSync,copyFileSync,readdirSync,existsSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
+import {extendBank, applyAnnouncement} from './military-update.mjs';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const read=path=>readFileSync(path,'utf8');
 const packed=existsSync('index.html');
@@ -34,11 +35,13 @@ patch('window.studyReady();</script>',"window.studyReady();</script>\n"+inject(u
 const start=page.indexOf('id="apps">')+'id="apps">'.length;
 const end=page.indexOf('</script>',start);
 const apps=JSON.parse(page.slice(start,end));
+const update=extendBank(apps,JSON.parse(read('history.json')));
 apps.j=apps.j.replace("activeExam()?'':btn('resetCheck'","(activeExam()||(parent.studySync&&parent.studySync.status().user))?'':btn('resetCheck'");
 apps.j=apps.j.replace('同一浏览器再次打开同一地址可接着练习。隐私模式、换设备、移动文件或清理浏览器数据可能使记录丢失。','登录后自动同步学习进度，跨设备前请确认已同步。访客进度只保存在当前浏览器。');
 apps.m=apps.m.replace('确定清空全部 150 张卡片的学习记录吗？','确定清空全部 150 张卡片的学习记录吗？如果已登录，此操作会同步至其他设备。');
 apps.m=apps.m.replace('进度保存在当前浏览器本地。','访客进度保存在本机，登录后自动同步。');
 page=page.slice(0,start)+JSON.stringify(apps).replace(/<\//g,'<\\/')+page.slice(end);
+page=applyAnnouncement(page,update);
 for(const [,attr,code] of page.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)){
  if(!attr.includes('application/json'))new Function(code);
 }

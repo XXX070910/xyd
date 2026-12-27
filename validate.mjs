@@ -30,21 +30,27 @@ const graphs = new Set((
   'c8-regulation c8-pollution c8-tax c8-positive c8-goods c8-public c8-lorenz c8-gini'
 ).split(' '));
 const graphMap = map(id => graphs.has(id), bool);
-const ranges = {s: [0, 208], m: [209, 348], r: [349, 389]};
+// Question IDs are append-only to preserve older saved answers and exams.
+const ranges = {s: [[0, 208], [390, 437]], m: [[209, 348], [438, 453]], r: [[349, 389]], t: [[454, 470]]};
+const maxQuestion = 470;
+const poolSize = key => ranges[key].reduce((n, [lo, hi]) => n + hi - lo + 1, 0);
 const kind = key => typeof key === 'string' && own(ranges, key);
-const question = key => index(key, 389);
+const question = key => index(key, maxQuestion);
 const letters = v => typeof v === 'string' && /^A?B?C?D?E?$/.test(v);
 
 function order(ids, key) {
-  const [lo, hi] = ranges[key];
-  return Array.isArray(ids) && ids.length === hi - lo + 1
-    && ids.every(id => int(id, hi, lo)) && new Set(ids).size === ids.length;
+  if (!Array.isArray(ids)) return false;
+  const spans = ranges[key], [lo, hi] = spans[0];
+  // Pre-update shuffles are valid only if they contain the entire old pool.
+  if (ids.length === hi - lo + 1) return ids.every(id => int(id, hi, lo)) && new Set(ids).size === ids.length;
+  return ids.length === poolSize(key) && ids.every(id => spans.some(([a, b]) => int(id, b, a)))
+    && new Set(ids).size === ids.length;
 }
 function exam(e) {
   if (e === null) return true;
   if (!record(e) || !Array.isArray(e.ids) || ![20, 40, 60].includes(e.ids.length)) return false;
   const set = new Set(e.ids);
-  return e.ids.every(id => int(id, 389)) && set.size === e.ids.length
+  return e.ids.every(id => int(id, maxQuestion)) && set.size === e.ids.length
     && int(e.pos, e.ids.length - 1) && bool(e.done) && time(e.until)
     && map(k => question(k) && set.has(+k), letters)(e.ans)
     && (!own(e, 'used') || int(e.used, e.ids.length * 60))
@@ -53,7 +59,7 @@ function exam(e) {
 function military(obj) {
   return fields(obj, {
     k: kind,
-    last: map(kind, (p, key) => int(p, ranges[key][1] - ranges[key][0])),
+    last: map(kind, (p, key) => int(p, poolSize(key) - 1)),
     mode: map(kind, n => int(n, 2)),
     orders: map(kind, order),
     res: map(question, v => v === '-' || (v !== '' && letters(v))),
@@ -67,7 +73,7 @@ function history(records) {
     record(r) && Object.keys(r).length === 5
     && typeof r.id === 'string' && /^[A-Za-z0-9._:-]{1,96}$/.test(r.id)
     && !['__proto__', 'prototype', 'constructor'].includes(r.id)
-    && time(r.at) && int(r.total, 390, 1) && int(r.correct, r.total)
+    && time(r.at) && int(r.total, maxQuestion + 1, 1) && int(r.correct, r.total)
     && int(r.score, 100) && r.score === Math.round(r.correct * 100 / r.total))
     && new Set(records.map(r => r.id)).size === records.length;
 }
