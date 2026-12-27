@@ -1,5 +1,5 @@
 'use strict';
-const el=id=>document.getElementById(id), main=el('main'),{chapters,topics}=JSON.parse(el('course').textContent);
+const el=id=>document.getElementById(id), main=el('main'),reader=el('reader'),{chapters,topics}=JSON.parse(el('course').textContent);
 if(typeof MathMLElement==='undefined')document.documentElement.classList.add('plainmath');
 const T={},Q={},all=[];
 topics.forEach((t,i)=>{
@@ -24,7 +24,7 @@ function header(){
  el('meters').innerHTML=`<span>掌握 <b>${done()}</b> / 45</span><span>已练 <b>${count(S.res)}</b> / 180</span>`;
 }
 function start(v){
- stop();view=v;header();window.scrollTo(0,0);
+ stop();view=v;header();reader.scrollTop=0;
 }
 function branches(){
  const val=query.trim().toLowerCase(),list=chapters.map((title,i)=>{
@@ -135,7 +135,7 @@ function selectBox(id,desc,items,val){
  return '<select id="'+id+'" aria-label="'+desc+'">'+items.map(([k,v])=>'<option value="'+k+'"'+(k===val?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';
 }
 function pool(reset=false){
- const prev=window.scrollY||0;
+ const prev=reader.scrollTop||0;
  start('pool');
  const id=list[at],q=Q[id],seen=!!S.res[id]&&!retry[id],choice=seen?Math.abs(S.res[id])-1:drafts[id],open=seen||(q&&!q.o&&revealed[id]);
  if(id&&S.pos!==id){S.pos=id;save()}
@@ -179,7 +179,7 @@ function pool(reset=false){
    if(k==='topic'&&filter.topic)filter.ch=filter.topic[0];
    rebuild();
  };
- if(!reset)window.scrollTo(0,prev);
+ if(!reset)reader.scrollTop=prev;
 }
 function summary(){
  start('pool');
@@ -201,13 +201,13 @@ function route(act,v){
   case 'topic':showTopic(v,returnTo);break;
   case 'move':{const t=topics[T[current].i+Number(v)];if(t){query='';showTopic(t.id,returnTo)}break}
   case 'done':{
-    const y=window.scrollY,sy=el('side').scrollTop;
+    const y=reader.scrollTop,sy=el('side').scrollTop;
     if(S.done[v])delete S.done[v];else S.done[v]=true;
-    save();tree(detail);el('side').scrollTop=sy;window.scrollTo(0,y);break;
+    save();tree(detail);el('side').scrollTop=sy;reader.scrollTop=y;break;
   }
   case 'lab':query='';showTopic(v,'gallery',true);break;
   case 'goLab':el('lab').scrollIntoView({block:'start'});break;
-  case 'knowledge':window.scrollTo(0,0);break;
+  case 'knowledge':reader.scrollTop=0;break;
   case 'tag':query='';showTopic(v,'pool');break;
   case 'back':if(returnTo==='pool'){pool(true);el('question').scrollIntoView({block:'nearest'})}else gallery();break;
   case 'practice':begin('all',v);break;
@@ -232,6 +232,7 @@ function route(act,v){
  }
 }
 document.addEventListener('click',e=>{
+ if(!e.target.closest('details'))el('scope').open=false;
  const b=e.target.closest('button[data-act]');if(b&&!b.disabled)route(b.dataset.act,b.dataset.v);
 });
 window.jump=v=>{

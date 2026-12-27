@@ -139,15 +139,28 @@ footer p{margin:7px auto;width:min(700px,100%)}
 @media(max-width:760px){.topline{flex-wrap:wrap;padding:10px 0}.brand{font-size:17px;gap:7px}.brand span:first-child{width:30px;height:30px;border-radius:9px}.tabs{order:3;width:100%;gap:3px}.tabs button{flex:1;padding:7px 2px;font-size:14px}#meters{display:flex;font-size:12px;gap:9px}.layout{display:block}.layout:not(.showDetail) .detail,.layout.showDetail .sidebar{display:none}.sidebar{position:static;max-height:none}.onlymobile{display:inline-flex}.chapter{font-size:15px;min-height:51px}.nodes button{min-height:42px}.bigintro{padding:17px;flex-wrap:wrap}.box{padding:17px}.control{gap:9px;flex-wrap:wrap}.control .button{font-size:13px;padding:7px 11px;min-height:38px}.control input{order:5;flex-basis:100%;height:32px}.control label{flex:1;text-align:center}.caution{display:block;padding:11px 13px}.caution b{display:block;margin-bottom:3px}.stack,.labs{gap:12px}main{padding:12px 0 22px}.frame{width:94%}.button{font-size:14px;padding:9px 12px}.lesson .intro{padding-bottom:14px;margin-bottom:15px}.footactions{margin-top:14px}.steps li{padding-left:31px}ol.steps{gap:12px;font-size:15px}.plot{padding:2px}.reading{font-size:14px}.sidebar{padding:15px 17px}.filters{grid-template-columns:minmax(0,1fr) 105px}.filters select:first-child{grid-column:span 2}.pill{font-size:13px;padding:7px 10px}.qbody{font-size:17px}.opt{padding:9px 11px;min-height:50px}.opt b{width:27px;height:27px}.tags{margin-top:15px}.labtile{padding:12px}.labtile b{font-size:15px}.labtile small{font-size:12px}.labtile .mini{margin-bottom:8px}}
 @media(max-width:570px){.opts{grid-template-columns:1fr;gap:8px}.filterrow{gap:5px}.labtile{padding:9px}.labtile small{font-size:11px}.labtile b{font-size:14px}.labhead h2{font-size:17px}.labmeta{gap:5px 11px;font-size:12px}.filters select{padding:9px 5px}.eq{font-size:.96em}.bigintro p{font-size:13px}.less{display:none}}
 @media(max-width:378px){#meters span:first-child{display:none}.tabs button{font-size:13px}.frame{width:95%}.box{padding:14px}.control .button{padding:6px 9px}.labtile small svg{display:none}.pill{padding:6px 8px}.button{padding:8px 10px}.control label{font-size:13px}}
+/* Reserve a separate bottom row for the host badge and the course tools. */
+html,body{height:100%;overflow:hidden}
+#reader{height:calc(100% - 64px);overflow:auto;scroll-padding-bottom:10px;overscroll-behavior:contain}
+footer.frame{position:relative;width:100%;display:flex;align-items:center;gap:12px;padding:0 0 0 max(3%,calc((100% - 1190px)/2));height:64px;background:white;border-top:1px solid var(--line);text-align:left;z-index:3}
+footer .link,footer summary{padding:10px 3px;font-size:14px;font-weight:550;color:var(--purple)}
+footer summary{list-style:none}
+footer details[open] summary{color:var(--ink)}
+footer p{position:absolute;bottom:60px;left:max(3%,calc((100% - 1190px)/2));width:min(475px,94%);padding:15px 18px;border-radius:14px;line-height:1.8;background:white;box-shadow:0 5px 28px #261d591c;border:1px solid var(--line);color:var(--ink);font-size:14px;max-height:calc(100vh - 90px);overflow:auto}
+@media(min-width:761px){.sidebar{max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px)}}
+@media(max-width:430px){footer.frame{gap:7px}footer .link,footer summary{font-size:13px}}
+@media(max-width:351px){footer.frame{gap:4px}footer .link,footer summary{font-size:12px;padding-inline:1px}}
 </style>
 </head>
 <body>
+<div id="reader">
 <header class="top"><div class="frame topline">
 <div class="brand"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path d="M5 20Q9 24 10.5 16L13.5 7Q15 0 19 4M6 12H18"/></svg></span>高等数学 B <span class="ed">上册</span></div>
 <nav id="nav" class="tabs" aria-label="高数导航"></nav><div id="meters" class="flex"></div>
 </div></header>
 <main id="main" class="frame"></main>
-<footer class="frame"><details><summary>查看本册范围与编写说明</summary><p>范围从函数、极限与连续到定积分的应用，不含微分方程。按 Kira 高数讲义第 5–142 页的内容编排，将定积分的计算和应用分章。参考冯建轩《考研数学高等数学15000题》的相关题型重新编题，练习和解析供自测使用，具体考试范围以任课老师要求为准。</p></details></footer>
+</div>
+<footer class="frame"><button class="link" data-act="knowledge">回顶部</button><details id="scope"><summary>本册说明</summary><p>范围从函数、极限与连续到定积分的应用，不含微分方程。按 Kira 高数讲义第 5–142 页的内容编排，将定积分的计算和应用分章。参考冯建轩《考研数学高等数学15000题》的相关题型重新编题，练习和解析供自测使用，具体考试范围以任课老师要求为准。</p></details></footer>
 <script type="application/json" id="course">@@DATA@@</script>
 <script>
 @@LOGIC@@
