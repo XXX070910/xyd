@@ -1,4 +1,4 @@
-// The wire format is a map of the six local storage keys to their string values.
+// The wire format is a map of local storage keys to their string values.
 // Keep this module independent of the storage adapter and browser environment.
 const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const record = obj => obj !== null && typeof obj === 'object' && !Array.isArray(obj)
@@ -78,6 +78,8 @@ function history(records) {
     && new Set(records.map(r => r.id)).size === records.length;
 }
 
+const mathTopic = id => typeof id==='string' && /^(1[1-9]|2[1-7]|3[1-8]|4[1-7]|5[1-8]|6[1-6])$/.test(id);
+const mathItem = id => typeof id==='string' && id.length===3 && mathTopic(id.slice(0,2)) && /^[1-4]$/.test(id[2]);
 const validators = {
   'glx-review-799-v1': v => fields(v, {
     marks: map(k => index(k, 149), val => ['yes', 'again', 'new'].includes(val)),
@@ -92,7 +94,11 @@ const validators = {
     last: id => id === '' || graphs.has(id)
   }),
   'desk.military.2026.v2': military,
-  'desk.last': v => ['m', 'e', 'a', 'j'].includes(v),
+  'desk.mathB.v1': v => fields(v, {
+    last: mathTopic, pos: mathItem, stars: map(mathItem,bool), done: map(mathTopic,bool),
+    res: map(mathItem,(n,id)=>id[2]==='4' ? Math.abs(n)===5 && Number.isInteger(n) : int(Math.abs(n),4,1) && Number.isInteger(n))
+  }),
+  'desk.last': v => ['m', 'e', 'a', 'j', 'c'].includes(v),
   'desk.examHistory': history
 };
 export function validData(data) {

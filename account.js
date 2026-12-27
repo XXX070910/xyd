@@ -54,7 +54,7 @@ function open(kind){
       '<label class="fileImport">选择进度文件（JSON）<input id="chooseRecord" accept=".json,application/json" type="file"></label><button id="fileCommit" class="soft" data-auth="file">确认导入文件</button></details>';
   }else{
     body='<div class="accountTabs"><button class="'+(!reg?'on':'')+'" data-auth="login">登录</button><button class="'+(reg?'on':'')+'" data-auth="register">注册</button></div>'+
-      '<p class="quiet">同步三科学习进度、错题、收藏和军理模拟成绩。访客记录需在登录后手动导入。</p>'+
+      '<p class="quiet">同步四科学习进度、错题、收藏和军理模拟成绩。访客记录需在登录后手动导入。</p>'+
       '<form id="accountForm" method="post" action="/api/'+page+'">'+
       '<label>用户名<input required name="name" autocomplete="username" minlength="3" maxlength="24" placeholder="3–24 个字符，支持汉字"></label>'+
       '<label>密码<input required name="password" type="password" minlength="6" maxlength="128" autocomplete="'+(reg?'new-password':'current-password')+'" placeholder="至少 6 个字符"></label>'+

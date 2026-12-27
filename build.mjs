@@ -3,6 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {extendBank, applyAnnouncement} from './military-update.mjs';
+import {installMath} from './math-build.mjs';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const read=path=>readFileSync(path,'utf8');
 const packed=existsSync('index.html');
@@ -65,6 +66,7 @@ apps.m=apps.m.replace('确定清空全部 150 张卡片的学习记录吗？','�
 apps.m=apps.m.replace('进度保存在当前浏览器本地。','访客进度保存在本机，登录后自动同步。');
 page=page.slice(0,start)+JSON.stringify(apps).replace(/<\//g,'<\\/')+page.slice(end);
 page=applyAnnouncement(page,update);
+page=installMath(page,read);
 patch('</body>',inject(read('update-notice.js'))+'</body>');
 // One content ID per release, including changes to downloads and the sync service.
 // Rebuilding identical content must not prompt everyone to refresh again.

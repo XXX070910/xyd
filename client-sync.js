@@ -4,7 +4,7 @@
   const management = 'glx-review-799-v1', economics = 'micro-s2-v1';
   const atlas = 'micro.atlas.rev1', military = 'desk.military.2026.v2';
   const last = 'desk.last', history = 'desk.examHistory';
-  const modules = {[management]:'m', [economics]:'e', [atlas]:'a', [military]:'j'};
+  const modules = {[management]:'m', [economics]:'e', [atlas]:'a', [military]:'j', 'desk.mathB.v1':'c'};
   const keys = Object.keys(modules).concat(last, history);
   const prefix = 'desk.sync.v1:', switched = prefix+'session';
   const idleMs = 10000, batchMs = 30000;
@@ -25,7 +25,7 @@
     const output = {};
     keys.forEach(k => {
       if (!input || typeof input[k] !== 'string') return;
-      if (k === last ? /^[meaj]$/.test(input[k]) :
+      if (k === last ? /^[meajc]$/.test(input[k]) :
           k === history ? Array.isArray(value(input[k])) : isMap(value(input[k]))) output[k] = input[k];
     });
     return output;
