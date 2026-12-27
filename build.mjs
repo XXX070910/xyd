@@ -1,9 +1,10 @@
-import {readFileSync,writeFileSync,copyFileSync,readdirSync,existsSync,mkdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,copyFileSync,readdirSync,existsSync,mkdirSync,rmSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {extendBank, applyAnnouncement} from './military-update.mjs';
 import {installMath} from './math-build.mjs';
+import {splitCourses} from './split-courses.mjs';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const read=path=>readFileSync(path,'utf8');
 const packed=existsSync('index.html');
@@ -11,9 +12,12 @@ const src=packed?'.':'source';
 mkdirSync('public',{recursive:true});
 mkdirSync('netlify/functions',{recursive:true});
 if(existsSync('cloud-function.mjs'))copyFileSync('cloud-function.mjs','netlify/functions/study.mjs');
-if(packed)for(const file of readdirSync(src))if(/^(doc[012]\.pdf|[msr]\d{1,2}\.jpg)$/.test(file))copyFileSync(file,'public/'+file);
-const resources=readdirSync('public').filter(file=>/^(doc[012]\.pdf|[msr]\d{1,2}\.jpg)$/.test(file));
-if(resources.length!==130)throw Error('Expected 127 original pages and 3 PDFs');
+// Clean only obsolete generated outputs. Never modify the source material.
+for(const file of ['doc0.pdf','doc1.pdf','doc2.pdf','math-find.js'])rmSync(join('public',file),{force:true});
+const photo=/^[msr]\d{1,2}\.jpg$/;
+const resources=readdirSync(packed?src:'public').filter(file=>photo.test(file)).sort();
+if(resources.length!==127)throw Error('Expected 127 original pages');
+if(packed)for(const file of resources)copyFileSync(file,'public/'+file);
 let page=read(join(src,'index.html'));
 function patch(a,b){
   if(!page.includes(a))throw Error('Base template mismatch: '+a);
@@ -64,9 +68,10 @@ apps.j=apps.j.replace("activeExam()?'':btn('resetCheck'","(activeExam()||(parent
 apps.j=apps.j.replace('同一浏览器再次打开同一地址可接着练习。隐私模式、换设备、移动文件或清理浏览器数据可能使记录丢失。','登录后自动同步学习进度，跨设备前请确认已同步。访客进度只保存在当前浏览器。');
 apps.m=apps.m.replace('确定清空全部 150 张卡片的学习记录吗？','确定清空全部 150 张卡片的学习记录吗？如果已登录，此操作会同步至其他设备。');
 apps.m=apps.m.replace('进度保存在当前浏览器本地。','访客进度保存在本机，登录后自动同步。');
-page=page.slice(0,start)+JSON.stringify(apps).replace(/<\//g,'<\\/')+page.slice(end);
 page=applyAnnouncement(page,update);
-page=installMath(page,read);
+const math={};
+page=installMath(page,read,math);
+page=splitCourses(page,apps,math,resources,read);
 // Site identity and standing notice are independent of rotating course news.
 patch('aria-label="期末自习室首页"', 'aria-label="期末自习室首页" aria-describedby="siteCredit"');
 patch('</svg>期末自习室</button>', '</svg><span class="siteName">期末自习室<small id="siteCredit">by 祈梨棠</small></span></button>');
@@ -85,10 +90,10 @@ patch('</style>',`
 @media(max-width:345px){#publicNotice{padding-inline:8px;font-size:12px}}
 </style>`);
 patch('</body>',inject(read('update-notice.js'))+'</body>');
-// One content ID per release, including changes to downloads and the sync service.
+// The shell includes the content IDs of all lazy-loaded resources.
 // Rebuilding identical content must not prompt everyone to refresh again.
 const fingerprint=createHash('sha256').update(page);
-for(const path of [...resources.sort().map(file=>'public/'+file),'api.mjs','cloud-function.mjs','roster.mjs','netlify.toml','package.json']){
+for(const path of ['public/_headers','api.mjs','cloud-function.mjs','roster.mjs','netlify.toml','package.json']){
   fingerprint.update(path).update(readFileSync(path));
 }
 const version=fingerprint.digest('hex').slice(0,20);

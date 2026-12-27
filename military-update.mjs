@@ -85,17 +85,6 @@ let exam=S.exam`);
 
 export function applyAnnouncement(page,{added,counts,total,s,m}) {
   const edit=(needle,value)=>{page=swap(page,needle,value)};
-  // Regenerate only the military part of the search index in memory. This
-  // keeps the question text in exactly one place in the downloaded HTML.
-  const raw=page.split('id="index">')[1].split('</script>')[0];
-  edit(raw,json(JSON.parse(raw).filter(row=>row[0]!=='j')));
-  const readBank=page.split('\n').find(line=>line.startsWith('const bank=JSON.parse(apps.j.'));
-  edit(readBank,readBank.trimEnd().replace('const bank=','const [bank,passages]=').replace(/\[0\];$/,';')+`
-bank.forEach((q,i)=>{
- const h=q.k==='r'?'材料 '+(q.g+1)+' · '+q.n:(q.hist?'历史习题 · ':'')+({s:'单选',m:'多选',t:'判断'})[q.k]+' · 原题 '+q.n;
- const detail=q.o.join(' ')+' '+(q.k==='r'?passages[q.g].title:'')+(q.supp||q.ref?' 补充参考答案':'');
- items.push(['j',String(i),h,q.q,detail]);
-});`);
   edit('/ 516 道题','/ '+(516+added)+' 道题');
   edit("'390 题 · 8 组材料','已练习',jj,390,",`'${total} 题 · 8 组材料','已练习',jj,${total},`);
   edit("'单选题','209 题'",`'单选题','${s} 题'`);

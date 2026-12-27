@@ -48,12 +48,13 @@ const app=http.createServer(async(req,res)=>{
       return;
     }
     const name=url.pathname==='/'?'index.html':url.pathname.substring(1);
-    if(!/^(index\.html|math\.html|math-([1-6]|labs|find)\.js|version\.json|doc[012]\.pdf|[smr]\d{1,2}\.jpg|account\.css|account\.js|client-sync\.js|progress-check\.js)$/.test(name)||!['HEAD','GET'].includes(req.method)){
+    if(!/^(index\.html|math\.html|math-([1-6]|labs)\.js|lessons\/([meaj]-[a-f0-9]{12}\.html|find-[meajc]-[a-f0-9]{12}\.js)|version\.json|[smr]\d{1,2}\.jpg|account\.css|account\.js|client-sync\.js|progress-check\.js)$/.test(name)||!['HEAD','GET'].includes(req.method)){
       res.writeHead(404);res.end('Not found');return;
     }
     const file=await readFile(join(root,'public',name));
-    const type=({html:'text/html; charset=utf-8',json:'application/json',pdf:'application/pdf',jpg:'image/jpeg',css:'text/css',js:'text/javascript; charset=utf-8'})[name.split('.').pop()];
-    const cache=name==='version.json'?'no-store':/\.(pdf|jpg)$/.test(name)?'public,max-age=86400':'no-cache, must-revalidate';
+    const type=({html:'text/html; charset=utf-8',json:'application/json',jpg:'image/jpeg',css:'text/css',js:'text/javascript; charset=utf-8'})[name.split('.').pop()];
+    const cache=name==='version.json'?'no-store':name.startsWith('lessons/')?'public,max-age=31536000,immutable':
+      /^(math[.-]|[smr]\d+\.jpg)/.test(name)&&url.searchParams.has('v')?'public,max-age=604800':'no-cache, must-revalidate';
     res.writeHead(200,{'Content-Type':type,'Content-Length':file.length,'Cache-Control':cache});
     res.end(file);
   }catch(err){

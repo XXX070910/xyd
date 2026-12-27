@@ -19,7 +19,7 @@ const codeKey='1234abcdef';
 const oldTypes={'12':'proof','19':'proof','23':'apply','27':'apply','31':'proof','35':'apply','52':'proof','66':'apply'};
 const typeLabels={single:'单选',blank:'填空',proof:'证明',apply:'应用',calc:'计算'};
 const hash=s=>createHash('sha256').update(s).digest('hex').slice(0,12);
-export function installMath(page,read){
+export function installMath(page,read,math){
  const topics=structuredClone([...basics,...methods,...integrals]);
  for(const expand of [more12,more34,more56])expand(topics);
  topics.sort((a,b)=>a.id<b.id?-1:1);
@@ -92,39 +92,11 @@ export function installMath(page,read){
  edit('/ 597 道题','/ 1287 道题');
  edit('const entries=[',`const entries=[
   ['c','上册 · 6 章','已练习',total(c.res),690,[['m','知识树','69 点','c','tree'],['plan','专项题库','690 题','c','pool'],['graph','互动演示','39 个','c','gallery'],['repeat','错题重练',Object.values(c.res||{}).filter(v=>v<0).length+' 题','c','wrong']]],`);
- edit('f.srcdoc=apps[k];',"if(k==='c')f.src='math.html?v="+version+"';else f.srcdoc=apps[k];");
+ math.url='math.html?v='+version;
+ math.rows=rows;
  edit("if(k==='e')v='resume';","if(k==='e'||k==='c')v='resume';");
  edit("['m','q','g','j'].includes(t)","['m','q','g','j','c'].includes(t)");
  edit("['all','m','e','j'].map","['all','c','m','e','j'].map");
- const topicsIndex=rows.filter(r=>r[0]==='k');
- const qIndex=rows.filter(r=>r[0]==='c');
- part('find',"window.studyMathSearch("+json(qIndex.map(r=>r.slice(2)))+");");
- edit("const studyViews={},pending={},ready={};",`const mathIndex=${json(topicsIndex)};
- const mathQuestions=[];
- for(const row of mathIndex){
-  items.push(row);
-  Array.from('1234abcdef').forEach((suffix,i)=>{
-    const hit=['c',row[1]+suffix,row[3]+' · 第 '+(i+1)+' 题',row[3],row[2]];
-    mathQuestions.push(hit);items.push(hit);
-  });
- }
- let mathSearchState=0;
- window.studyMathSearch=rows=>{
-   if(rows.length!==mathQuestions.length){mathSearchState=0;return}
-   mathQuestions.forEach((r,i)=>r.splice(2,3,...rows[i]));
-   mathSearchState=2;
-   if(panel.open&&$('query')&&$('hits'))populate();
- };
- function loadMathSearch(){
-   if(mathSearchState)return;
-   mathSearchState=1;
-   const node=document.createElement('script');
-   node.src='math-find.js?v=${chunks.find}';node.async=true;
-   node.onerror=()=>{mathSearchState=0;node.remove();say('高数题干索引未加载，可先按知识点查找')};
-   document.head.appendChild(node);
- }
- const studyViews={},pending={},ready={};`);
- edit("kind=mode;course=filter;limit=32;","kind=mode;course=filter;limit=32;loadMathSearch();");
  edit("window.studyReady();</script>",`window.studyReady();
 function openMathLink(){if(window.location){const h=(window.location.hash||"").match(/^#math(?:-(hub|gallery|tree|guide|pool|formulas))?$/);if(h)openPage('c',h[1]||'tree')}}
 window.addEventListener('hashchange',openMathLink);openMathLink();</script>`);
