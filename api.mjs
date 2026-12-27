@@ -95,8 +95,8 @@ export async function api(req, store, ip='local', options={}){
     const name=typeof body.name==='string'?body.name.trim().normalize('NFKC'):'';
     const pwd=body.password;
     if(!/^[a-zA-Z0-9_\-\u3400-\u9fff]{3,24}$/.test(name))return fail(400,'用户名需为 3–24 个汉字、字母、数字、下划线或短横线。');
-    if(typeof pwd!=='string'||[...pwd].length<12||[...pwd].length>128||!pwd.trim())
-      return fail(400,'密码长度需为 12–128 个字符。');
+    if(typeof pwd!=='string'||[...pwd].length<6||[...pwd].length>128||!pwd.trim())
+      return fail(400,'密码需为 6–128 个字符，且不能全为空格。');
     if(!await allowAttempt(store,ip))return fail(429,'操作太频繁，请 10 分钟后再试。');
     const key=keyName(name);
     const token=newSecret(), session=makeSession(token);

@@ -57,8 +57,8 @@ function open(kind){
       '<p class="quiet">同步三科学习进度、错题、收藏和军理模拟成绩。访客记录需在登录后手动导入。</p>'+
       '<form id="accountForm" method="post" action="/api/'+page+'">'+
       '<label>用户名<input required name="name" autocomplete="username" minlength="3" maxlength="24" placeholder="3–24 个字符，支持汉字"></label>'+
-      '<label>密码<input required name="password" type="password" minlength="12" maxlength="128" autocomplete="'+(reg?'new-password':'current-password')+'" placeholder="至少 12 个字符"></label>'+
-      (reg?'<label>确认密码<input required name="again" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="再输入一次"></label><small>请用昵称和独立密码，暂不支持找回密码。仅站长可查看注册名单中的昵称和注册时间。活跃人数按天统计。</small>':'')+
+      '<label>密码<input required name="password" type="password" minlength="6" maxlength="128" autocomplete="'+(reg?'new-password':'current-password')+'" placeholder="至少 6 个字符"></label>'+
+      (reg?'<label>确认密码<input required name="again" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="再输入一次"></label><small>建议用昵称和较长的独立密码，暂不支持找回密码。仅站长可查看注册名单中的昵称和注册时间。活跃人数按天统计。</small>':'')+
       '<button class="primary" type="submit">'+(reg?'创建学习账号':'登录自习室')+'</button></form><button class="skipUser" data-auth="skip">继续以访客身份复习</button>'+
       (s.history.length?'<h3>本机模拟成绩</h3>'+history(s.history):'');
   }
@@ -191,6 +191,7 @@ async function lock(fn){
 function auth(event){
   event.preventDefault();
   const f=new FormData(event.currentTarget),name=String(f.get('name')).trim(),password=f.get('password');
+  if(!password || [...password].length<6 || !password.trim()){note('密码至少需要 6 个字符，且不能全为空格。',true);return}
   if(page==='register'&&password!==f.get('again')){note('两次密码不一致。',true);return}
   const kind=page;
   lock(async()=>{
