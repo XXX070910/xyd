@@ -1,10 +1,10 @@
 import {createHash} from 'node:crypto';
-import {readFileSync,writeFileSync,readdirSync,mkdirSync,unlinkSync} from 'node:fs';
+import {writeFileSync,readdirSync,mkdirSync,unlinkSync} from 'node:fs';
 const json=data=>JSON.stringify(data).replace(/</g,'\\u003c');
 const hash=body=>createHash('sha256').update(body).digest('hex').slice(0,12);
 const moduleOf={m:'m',e:'e',q:'e',f:'e',a:'a',g:'a',j:'j',c:'c',k:'c'};
 
-export function splitCourses(page,apps,math,photos,read){
+export function splitCourses(page,apps,math,read){
  const dir='public/lessons/', outputs=new Set();
  mkdirSync(dir,{recursive:true});
  function write(label,body,ext){
@@ -61,12 +61,7 @@ export function splitCourses(page,apps,math,photos,read){
    }
    manifest[k]=write(k,body,'html');
  }
- // Cache images without resampling. Use a versioned address from the parent,
- // since the photo viewer now lives one directory below the home page.
- const imageVersion=createHash('sha256');
- for(const file of photos)imageVersion.update(file).update(readFileSync('public/'+file));
- const photoHash=imageVersion.digest('hex').slice(0,12);
- const versioned=[...photos,'math.html',...['1','2','3','4','5','6','labs'].map(id=>'math-'+id+'.js')];
+ const versioned=['math.html',...['1','2','3','4','5','6','labs'].map(id=>'math-'+id+'.js')];
  writeFileSync('public/_headers','/lessons/*\n  Cache-Control: public, max-age=31536000, immutable\n'+
    versioned.map(file=>'/'+file+'\n  Cache-Control: public, max-age=604800\n').join(''));
  for(const old of readdirSync(dir)){
@@ -90,8 +85,10 @@ export function splitCourses(page,apps,math,photos,read){
  // Remove retired PDF controls and data, including the in-course download.
  patch(/<div class="sectionTitle"><h2>复习资料<\/h2>[\s\S]*?<div id="papers"><\/div>/,'');
  patch("active='home',imgMap,papers;","active='home';");
- patch(/window\.getPhoto=function[\s\S]*?(?=function flags\(\))/,
-   "window.getPhoto=key=>new URL(key+'.jpg?v="+photoHash+"',document.baseURI).href;\n");
+ patch(/window\.getPhoto=function[\s\S]*?(?=function flags\(\))/,'');
+ patch('原题照片保持原样。','');
+ patch('在原题页取消星标','打开题目后取消星标');
+ patch('原始资料有重复题、跳号和缺字，保留了 127 张原页供核对。','题号沿用原卷，部分题干、选项和答案已勘误。');
  patch(/ *\$\('papers'\)\.innerHTML=[^\n]*/,'');
  patch("case 'pdf':getPaper(+v);break;","case 'retryIndex':retryIndex();break;\n case 'retryCourse':retryCourse();break;");
  page=page.replace(/<style>[\s\S]*?<\/style>/g,css=>css.replaceAll('.courses,#papers{','.courses{')
@@ -108,7 +105,7 @@ export function splitCourses(page,apps,math,photos,read){
    'const all=items.map((item,i)=>[item,i]).filter(([[t,id,h,text,detail]])=>{\n   if(text===undefined)return false;');
  patch("if(!count){\n  const msg=term", "if(!count&&indexProblem){out=''}else if(!count){\n  const msg=term");
  patch("$('hits').innerHTML=out","$('hits').innerHTML=indexProblem+out");
- if(/getPaper\(|doc[012]\.pdf|id="papers"|\.srcdoc=|下载复习册|\.paper\{/.test(page))throw Error('Stale inline controls');
+ if(/getPhoto|getPaper\(|doc[012]\.pdf|id="papers"|\.srcdoc=|下载复习册|\.paper\{|原页|原题照片/.test(page))throw Error('Stale inline controls');
  console.log('Lazy course files:',manifest,'Search records:',rows.length);
  return page;
 }

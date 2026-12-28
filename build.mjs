@@ -3,6 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {extendBank, applyAnnouncement} from './military-update.mjs';
+import {removeMilitaryPages} from './remove-military-pages.mjs';
 import {installMath} from './math-build.mjs';
 import {splitCourses} from './split-courses.mjs';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
@@ -14,10 +15,10 @@ mkdirSync('netlify/functions',{recursive:true});
 if(existsSync('cloud-function.mjs'))copyFileSync('cloud-function.mjs','netlify/functions/study.mjs');
 // Clean only obsolete generated outputs. Never modify the source material.
 for(const file of ['doc0.pdf','doc1.pdf','doc2.pdf','math-find.js'])rmSync(join('public',file),{force:true});
-const photo=/^[msr]\d{1,2}\.jpg$/;
-const resources=readdirSync(packed?src:'public').filter(file=>photo.test(file)).sort();
-if(resources.length!==127)throw Error('Expected 127 original pages');
-if(packed)for(const file of resources)copyFileSync(file,'public/'+file);
+// Remove only previously published scan derivatives. Originals stay outside public.
+for(const file of readdirSync('public')){
+  if(/^[msr]\d{1,2}\.jpg$/.test(file))rmSync(join('public',file));
+}
 let page=read(join(src,'index.html'));
 function patch(a,b){
   if(!page.includes(a))throw Error('Base template mismatch: '+a);
@@ -61,6 +62,7 @@ const start=page.indexOf('id="apps">')+'id="apps">'.length;
 const end=page.indexOf('</script>',start);
 const apps=JSON.parse(page.slice(start,end));
 const update=extendBank(apps,JSON.parse(read('history.json')));
+apps.j=removeMilitaryPages(apps.j);
 const saveMilitary = 'parent.shared.setItem(storeKey,JSON.stringify(S))';
 if (!apps.j.includes(saveMilitary)) throw Error('Missing military progress hook');
 apps.j=apps.j.replace(saveMilitary,saveMilitary+';if(parent.studyUpdateNotice)parent.studyUpdateNotice()');
@@ -71,7 +73,7 @@ apps.m=apps.m.replace('进度保存在当前浏览器本地。','访客进度保
 page=applyAnnouncement(page,update);
 const math={};
 page=installMath(page,read,math);
-page=splitCourses(page,apps,math,resources,read);
+page=splitCourses(page,apps,math,read);
 // Site identity and standing notice are independent of rotating course news.
 patch('aria-label="期末自习室首页"', 'aria-label="期末自习室首页" aria-describedby="siteCredit"');
 patch('</svg>期末自习室</button>', '</svg><span class="siteName">期末自习室<small id="siteCredit">by 祈梨棠</small></span></button>');
@@ -104,4 +106,4 @@ for(const [,attr,code] of page.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)
 writeFileSync('public/index.html',page);
 writeFileSync('public/version.json',JSON.stringify({version}));
 copyFileSync('client-sync.js','public/client-sync.js');
-console.log('Account edition built:',Buffer.byteLength(page),'bytes ·',resources.length,'course assets.');
+console.log('Account edition built:',Buffer.byteLength(page),'bytes ·',update.total,'military questions.');

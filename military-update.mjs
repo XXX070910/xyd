@@ -1,3 +1,4 @@
+import {correctMilitary} from './military-errata.mjs';
 import {validData} from './validate.mjs';
 
 // Apply the same deterministic edits to the Netlify and local base templates.
@@ -31,6 +32,7 @@ export function extendBank(apps, extra) {
     counts[q.k]++;
     Q.push(q);
   }
+  correctMilitary(Q);
   const orders = {};
   for (const k of ['s','m','r','t']) orders[k]=Q.flatMap((q,i)=>q.k===k?[i]:[]);
   if (!validData({'desk.military.2026.v2':JSON.stringify({orders})})) throw Error('Bank and sync schema disagree');
@@ -40,6 +42,9 @@ export function extendBank(apps, extra) {
   edit("const icons={", "const icons={t:'M3 12l5 5L21 4M3 21h18',");
   edit('</style>', '@media(max-width:620px){.tabs{flex-wrap:wrap}.tabs .tab[data-do="type"]{flex:1 0 40%;min-width:0;justify-content:center}}</style>');
   j=j.replaceAll('{s:0,m:0,r:0}','{s:0,m:0,r:0,t:0}');
+  // Historical scores are immutable. Reopened papers use the current keys.
+  edit('上一次得分　','上次试卷（按当前答案）　');
+  edit('<h3>本次成绩</h3>', '<h3>本次成绩（按当前答案）</h3>');
   edit('let exam=S.exam', `// Preserve shuffled positions on the first load after a bank update.
 for(const k of Object.keys(pools)){
  S.mode[k]=S.mode[k]||0;
@@ -83,13 +88,13 @@ let exam=S.exam`);
   return {added:extra.length,counts,total:Q.length,s:orders.s.length,m:orders.m.length};
 }
 
-export function applyAnnouncement(page,{added,counts,total,s,m}) {
+export function applyAnnouncement(page,{added,total,s,m}) {
   const edit=(needle,value)=>{page=swap(page,needle,value)};
   edit('/ 516 道题','/ '+(516+added)+' 道题');
   edit("'390 题 · 8 组材料','已练习',jj,390,",`'${total} 题 · 8 组材料','已练习',jj,${total},`);
   edit("'单选题','209 题'",`'单选题','${s} 题'`);
   edit("'多选题','140 题'",`'多选题','${m} 题'`);
-  edit('共 390 道练习',`共 ${total} 道练习。《历史习题》去掉 6 道重复题后新增 ${added} 道，收录文字和原页码`);
+  edit('共 390 道练习',`共 ${total} 道练习，含 ${added} 道去重后的历史习题`);
   const heading='<div class="sectionTitle"><h2>我的课程</h2>';
   edit('</style>',`
 #bankNews{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:18px 0 0;padding:16px 21px;border:1px solid #cce5db;border-radius:16px;background:#eaf6f1;color:#174e40}
@@ -103,8 +108,8 @@ export function applyAnnouncement(page,{added,counts,total,s,m}) {
 @media(max-width:600px){#bankNews{margin-top:12px;padding:13px 15px;gap:10px}#bankNews strong{display:block;font-size:17px;margin-right:0}#bankNews .actions{width:100%}#bankNews button{flex:1;padding:9px 6px}}
 </style>`);
   edit(heading,`<section id="bankNews" aria-label="题库更新公告">
-<div><time datetime="2026-12-27">更新公告　12 月 27 日</time><strong>军事理论新增 ${added} 题</strong><span>单选 ${counts.s} 道 · 多选 ${counts.m} 道 · 判断 ${counts.t} 道</span></div>
-<div class="actions"><button data-to="j" data-v="t">练判断题</button><button data-to="j" data-v="history">只练新题</button></div>
+<div><time datetime="2026-12-28">更新公告　12 月 28 日</time><strong>勘误了部分军事理论题目错误，望大家包涵</strong></div>
+<div class="actions"><button data-to="j">进入军事理论</button></div>
 </section>
 `+heading);
   return page;

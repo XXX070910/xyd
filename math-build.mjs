@@ -109,16 +109,11 @@ window.addEventListener('hashchange',openMathLink);openMathLink();</script>`);
  edit('以及经济学、读图自测和军理的错题','以及高数、经济学、读图自测和军理的错题');
  edit('点击经济学卡片、图谱或军事理论题目的星标','点击高数习题、经济学卡片、图谱或军事理论题目的星标');
  edit('<h3>经济学范围</h3>','<h3>高数 B 上册</h3><p>从函数、极限与连续到定积分的应用，共 69 个知识点，不含微分方程。手写题请先在纸上计算，再对照解析自评。题下标签可跳回考点，选“返回原题”继续作答。</p><h3>经济学范围</h3>');
- const old=page.match(/<section id="bankNews"[\s\S]*?<\/section>/)[0];
- edit(old,`<section id="bankNews" aria-label="高数更新公告"><div><time datetime="2026-12-27">更新公告　12 月 27 日</time><strong>高数 B 上册 · 期末冲刺更新</strong><span>69 个知识点 · 690 道练习 · 39 个互动演示</span></div>
- <div class="actions"><button data-to="c" data-v="hub">期末冲刺</button><button data-to="c" data-v="tree">打开知识树</button></div></section>`);
- edit('<section id="supplement">',`<div class="historyShort"><span>军事理论 · 新增 81 题</span><button data-to="j" data-v="t">练判断题</button><button data-to="j" data-v="history">只练新题</button></div><section id="supplement">`);
+ edit('<section id="supplement">',`<div class="historyShort mathShort"><span>高数 B 上册</span><button data-to="c" data-v="hub">期末冲刺</button><button data-to="c" data-v="tree">打开知识树</button></div>
+ <div class="historyShort"><span>军事理论 · 历史习题</span><button data-to="j" data-v="t">练判断题</button><button data-to="j" data-v="history">历史卷专练</button></div><section id="supplement">`);
  edit('</style>',`
 .c{--c:#5945b6;--t:#eeeaff;--s:#f7f5ff}
-#bankNews{border-color:#dedbf3;background:#f0edfe;color:#392d79}
-#bankNews span,#bankNews time{color:#60588b}
-#bankNews button{color:#54449a;border-color:#d9d3f5}
-#bankNews button:last-child{background:#5945b6;border-color:#5945b6}
+.historyShort.mathShort{color:#5945b6}
 .historyShort{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:12px;padding:5px 10px;font-size:14px;color:#25604e;flex-wrap:wrap}
 .historyShort span{margin-right:auto}.historyShort button{font-weight:600;min-height:38px}
 @media(min-width:1050px){.courses{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.course{padding:19px 17px 12px}.coursehead{gap:11px}.coursehead strong{font-size:1.17rem}.coursehead small{font-size:.81rem}.symbol{width:45px;height:45px}.line{gap:8px}}
