@@ -33,6 +33,12 @@ export function extendBank(apps, extra) {
     Q.push(q);
   }
   correctMilitary(Q);
+  // Every published item is graded. Ignore the old worksheet-only flag,
+  // without changing the IDs used by saved drills, exams and bookmarks.
+  for (const q of Q) {
+    if (!q.a) throw Error('No answer for '+q.k+' '+q.n);
+    delete q.check;
+  }
   const orders = {};
   for (const k of ['s','m','r','t']) orders[k]=Q.flatMap((q,i)=>q.k===k?[i]:[]);
   if (!validData({'desk.military.2026.v2':JSON.stringify({orders})})) throw Error('Bank and sync schema disagree');
@@ -63,7 +69,10 @@ let exam=S.exam`);
   edit(':source(q.k,q.p)+', ":q.hist?'《历史习题》· 第 '+q.hist+' 页 · 原题 '+q.n:source(q.k,q.p)+");
   edit("activeExam()?'':btn('photo'", "(activeExam()||q.hist)?'':btn('photo'");
   edit("case 'photo':photo(", "case 'photo':if(!Q[i].hist)photo(");
-  edit("const info=q.supp?", "const info=q.hist?(q.check?'<div class=\"notice\">本题按课件判分，未纳入模拟考试。</div>':''):q.supp?");
+  edit(j.match(/const info=q\.supp\?[^\n]+/)[0],
+    `const info=q.supp&&!activeExam()?'<div class="notice">原卷未标答案，本题按补充参考答案判分。</div>':'';`);
+  edit("pools[k].filter(i=>Q[i].a&&!Q[i].check)", "pools[k]");
+  edit("第 146 题表述有争议，与其他标有疑点的题一样不进模拟卷。", "");
   edit("subset?(subset.kind==='supp'?", "subset?(subset.kind==='history'?'新题专练':subset.kind==='supp'?");
   edit("((subset||{}).kind==='supp'?'':btn(exam?", "(['supp','history'].includes((subset||{}).kind)?'':btn(exam?");
   edit("if(v==='supp'){", `if(v==='history'){
@@ -95,6 +104,8 @@ export function applyAnnouncement(page,{added,total,s,m}) {
   edit("'单选题','209 题'",`'单选题','${s} 题'`);
   edit("'多选题','140 题'",`'多选题','${m} 题'`);
   edit('共 390 道练习',`共 ${total} 道练习，含 ${added} 道去重后的历史习题`);
+  edit('，模拟卷从有答案且未标疑点的题目中抽取','');
+  edit('第 146 题有争议，不进模拟卷。','');
   const heading='<div class="sectionTitle"><h2>我的课程</h2>';
   edit('</style>',`
 #bankNews{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:18px 0 0;padding:16px 21px;border:1px solid #cce5db;border-radius:16px;background:#eaf6f1;color:#174e40}

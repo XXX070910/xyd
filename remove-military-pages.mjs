@@ -25,11 +25,9 @@ export function removeMilitaryPages(html) {
   edit("+(cls==='pic'?body:'<div class=\"dlgbody\">'+body+'</div>')",
     "+'<div class=\"dlgbody\">'+body+'</div>'");
 
-  edit('原卷的题干或答案有疑点，练习后可查看原页。', '本题仅供练习，未纳入模拟考试。');
   edit(/《历史习题》87 道题去重后新增 81 道，[^<]*?题号沿用原卷，答题卡使用连续序号。/,
     '共 ${Q.length} 道题，含 ${groups.length} 组阅读材料和 81 道历史习题。题号沿用原卷，答题卡使用连续序号。');
   edit('原卷的缺页与疑点', '题号与参考答案');
-  edit('第 146 题表述有争议，与其他标有疑点的题一样不进模拟卷。', '第 146 题表述有争议，未纳入模拟卷。');
   edit(/材料按原文整理，[^<]*?疑问请对照原页和课堂讲义。/,
     '《历史习题》单选第 10、21、27 题已补充参考答案，答题后可查看依据。部分题干、选项和答案已勘误。遇到有争议的题目，请以课程讲义和老师的讲解为准。');
   if (/getPhoto|photoBox|\bphoto\b|\bpages\b|pictools|原页|原题页|\bPDF\b/i.test(html)) {

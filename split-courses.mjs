@@ -40,7 +40,6 @@ export function splitCourses(page,apps,math,read){
  }
  // Keep answer keys for badges, random practice, and exam history, not question text.
  const keys=questions.map(q=>[q.a,q.n]);
- const checked=questions.flatMap((q,i)=>q.check?[i]:[]);
  const supplements=questions.flatMap(({supp,o,note},i)=>supp?[[i,o,note]]:[]);
  const topics=math.rows.filter(([t])=>t==='k').map(r=>r[1]);
  const ids=other.map(r=>r.slice(0,2));
@@ -75,13 +74,14 @@ export function splitCourses(page,apps,math,read){
  for(const id of ['files','photos'])patch('<script type="application/json" id="'+id+'">null</script>','');
  patch(/const bank=JSON\.parse\(apps\.j[^\n]+/,[
    'const bank='+json(keys)+'.map(([a,n])=>({a,n}));',
-   'for(const i of '+json(checked)+')bank[i].check=true;',
    'for(const [i,o,note] of '+json(supplements)+')Object.assign(bank[i],{supp:true,o,note});',
    "bank.forEach((q,i)=>items.push(['j',String(i)]));",
    "for(const id of "+json(topics)+"){items.push(['k',id]);for(const s of '1234abcdef')items.push(['c',id+s])}",
    'const searchURLs='+json(indexes)+';'
  ].join('\n'));
 
+ patch("const set=items.filter(([t,id])=>['m','q','g','j','c'].includes(t)&&!(t==='j'&&bank[id].check));",
+       "const set=items.filter(([t])=>['m','q','g','j','c'].includes(t));");
  // Remove retired PDF controls and data, including the in-course download.
  patch(/<div class="sectionTitle"><h2>复习资料<\/h2>[\s\S]*?<div id="papers"><\/div>/,'');
  patch("active='home',imgMap,papers;","active='home';");
