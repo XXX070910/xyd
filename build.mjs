@@ -57,7 +57,7 @@ patch('function state(k){try{return JSON.parse(shared.',"if(window.studySync)win
 patch("function modal(title,body){", "function modal(title,body){\n panel.classList.toggle('accountPanel',title==='学习账号'||title==='我的学习账号');");
 patch("学习进度保存在当前浏览器':'浏览器未开放存储，本次记录仅在页面打开时有效')","访客进度保存在当前浏览器':'浏览器未开放存储，本次记录仅在页面打开时有效');\n if(window.accountStamp)window.accountStamp()");
 patch('这里按本网站的练习记录统计，保存在当前浏览器。旧版独立网页和其他设备的记录不会自动迁入。','访客记录只保存在当前浏览器。注册登录后，错题、收藏、进度和最近 50 次军理模拟成绩会随账号同步。登录后可在学习账号中选择导入访客记录。');
-patch('window.studyReady();</script>',"window.studyReady();</script>\n"+inject(uiCode));
+patch('window.studyReady();</script>',"window.studyReady();</script>\n"+inject(uiCode)+inject(read('roles-ui.js')));
 const start=page.indexOf('id="apps">')+'id="apps">'.length;
 const end=page.indexOf('</script>',start);
 const apps=JSON.parse(page.slice(start,end));
@@ -95,7 +95,7 @@ patch('</body>',inject(read('update-notice.js'))+'</body>');
 // The shell includes the content IDs of all lazy-loaded resources.
 // Rebuilding identical content must not prompt everyone to refresh again.
 const fingerprint=createHash('sha256').update(page);
-for(const path of ['public/_headers','api.mjs','cloud-function.mjs','roster.mjs','netlify.toml','package.json']){
+for(const path of ['public/_headers','api.mjs','cloud-function.mjs','roster.mjs','roles.mjs','netlify.toml','package.json']){
   fingerprint.update(path).update(readFileSync(path));
 }
 const version=fingerprint.digest('hex').slice(0,20);

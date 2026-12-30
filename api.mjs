@@ -1,5 +1,6 @@
 import {scrypt, randomBytes, createHash, timingSafeEqual, randomUUID} from 'node:crypto';
 import {promisify} from 'node:util';
+import {roleApi} from './roles.mjs';
 import {validData} from './validate.mjs';
 import {isOwner, markActive, overview} from './roster.mjs';
 
@@ -24,8 +25,8 @@ const fail=(status,error)=>reply({error},status);
 const conflict = ()=>fail(409,'正在同步，请稍后再试。');
 const unauthorized = ()=>fail(401,'登录状态已过期，请重新登录。');
 
-async function readJSON(r) {
-  if(Number(r.headers.get('content-length'))>LIMIT) return null;
+async function readJSON(r, limit=LIMIT) {
+  if(Number(r.headers.get('content-length'))>limit) return null;
   const reader=r.body?.getReader();
   if(!reader) return null;
   const chunks=[];
@@ -35,7 +36,7 @@ async function readJSON(r) {
       const {done,value}=await reader.read();
       if(done) break;
       length+=value.byteLength;
-      if(length>LIMIT){await reader.cancel();return null}
+      if(length>limit){await reader.cancel();return null}
       chunks.push(value);
     }
     const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -107,7 +108,10 @@ export async function api(req, store, ip='local', options={}){
   const clear=()=>reply({ok:true},200,cookie('',0));
   if(path==='/api/health'&&method==='GET')return reply({ok:true});
   const route=method+' '+path;
-  if(!['GET /api/state','PUT /api/state','POST /api/logout','POST /api/register','POST /api/login','GET /api/admin/overview'].includes(route))
+  const rolesRoute = path.startsWith('/api/roles/');
+  if(!['GET /api/state','PUT /api/state','POST /api/logout','POST /api/register',
+    'POST /api/login','GET /api/admin/overview','GET /api/roles/me',
+    'GET /api/roles/overview','POST /api/roles/change','POST /api/roles/read'].includes(route))
     return fail(404,'找不到这个接口。');
   if(!secure&&!['localhost','127.0.0.1','[::1]'].includes(url.hostname))
     return fail(403,'登录和同步需要 HTTPS。');
@@ -117,7 +121,7 @@ export async function api(req, store, ip='local', options={}){
     if(req.headers.get('origin')!==url.origin)return fail(403,'请在当前网站操作。');
     if(req.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')
       return fail(415,'请求需要 JSON 格式。');
-    body=await readJSON(req);
+    body=await readJSON(req,rolesRoute ? 2048 : LIMIT);
     if(!body)return fail(400,'提交的数据格式不正确或过大。');
   }
   if(path==='/api/register'||path==='/api/login'){
@@ -153,6 +157,7 @@ export async function api(req, store, ip='local', options={}){
   if(!parts)return path==='/api/logout'?clear():unauthorized();
   const key='users/'+parts[1], token=sha(parts[2]);
   const valid=u=>u&&liveSessions(u).some(s=>s.token===token);
+  if(rolesRoute) return roleApi(req,store,options,{key,valid,body,keyName,isOwner,overview});
   if(method==='GET'){
     const rec=await store.read(key), u=rec?.value;
     if(!valid(u))return unauthorized();

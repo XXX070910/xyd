@@ -21,7 +21,7 @@ export function markActive(user, now = Date.now()) {
 
 // Keep simultaneous reads bounded and release the raw record after projection.
 // Count only real registration timestamps. Historical sign-ups have no date.
-export async function overview(store, self, config) {
+export async function overview(store, self, config, projectRole) {
   const asOf = Date.now();
   let since = asOf;
   const users = [], days = Array.from({length:7}, (_,i) => ({
@@ -33,7 +33,8 @@ export async function overview(store, self, config) {
     if (!u || typeof u.name !== 'string') throw Error('Account unavailable');
     const registeredAt = recorded(u.registeredAt) ? u.registeredAt : null;
     const isSelf = key === self, isTest = !isSelf && matches(key,config.testKey);
-    users.push({name:u.name, registeredAt, isTest, isSelf});
+    users.push({name:u.name, registeredAt, isTest, isSelf,
+      ...(projectRole && !isTest ? await projectRole(key,u) : {})});
     if (recorded(u.metricsFrom)) since = Math.min(since,u.metricsFrom);
     if (registeredAt) since = Math.min(since,registeredAt);
     if (isTest) return;
